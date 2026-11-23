@@ -81,6 +81,12 @@
    downloaded once, up front, behind the title screen, and kept as an in-memory blob, so nothing waits on
    the network mid-lesson. url(src) hands back the blob: URL when the file is in, else the original path -
    a file:// run (where fetch is refused) or a failed download just behaves as before. */
+/* AUDIO FORMAT: VO and SFX are AAC in .m4a (plays in Chrome/Edge/Firefox, Safari/iOS and Android WebView).
+   sfx_next and sfx_tap stay WAV: at 0.1 s the m4a container header alone makes them bigger than the WAV. */
+var AUDIO_WAV = { sfx_next: 1, sfx_tap: 1 };
+function audioExt(id) { return AUDIO_WAV[id] ? ".wav" : ".m4a"; }
+var SFX_ALL = ["sfx_burst", "sfx_celebrate", "sfx_correct", "sfx_next", "sfx_play", "sfx_seat", "sfx_tap", "sfx_whoosh",
+               "sfx_win_applause", "sfx_win_trophy", "sfx_win_turn", "sfx_win_yay", "sfx_wrong"];
 var AssetLoader = (function () {
   var blobs = {}, started = false;
   var fetchOne = function (u) {
@@ -106,7 +112,7 @@ var AssetLoader = (function () {
   feedback box, phase-transition peek, celebration, confetti + star sky) follows the
   HI02H05_L02_S02 reference build. Ten-frame mechanics are specific to this lesson.
 
-  VOICE-OVER: every line has an id (vo_*) and a file assets/VO/<id>.wav (placeholder voice:
+  VOICE-OVER: every line has an id (vo_*) and a file assets/VO/<id>.m4a (placeholder voice:
   macOS "Lekha" hi-IN). To replace with studio recordings, overwrite the files with the same names.
   If a file is missing the line falls back to the device's Hindi text-to-speech.
   Full script: vo_script.csv.
@@ -1115,7 +1121,7 @@ try{ if(/[?&]still=1/.test(location.search))
          if(_last[f] && _now - _last[f] < 150) return; _last[f] = _now;
          var dir = (typeof audioDir === "function") ? audioDir(f)
                  : (f.indexOf("sfx_") === 0 ? "assets/SFX/" : "assets/VO/");
-         var a = new Audio(AssetLoader.url(typeof bustAudio==="function"?bustAudio(dir+f+".wav"):dir+f+".wav")); a.volume = 0.7;   /* [H11-156] WAV now */
+         var a = new Audio(AssetLoader.url(typeof bustAudio==="function"?bustAudio(dir+f+audioExt(f)):dir+f+audioExt(f))); a.volume = 0.7;   /* m4a (see AUDIO FORMAT) */
          a.play().catch(function(){}); }catch(e){}
   }
 var CONF = [
@@ -1807,7 +1813,7 @@ function audioDir(f){ return f.indexOf("sfx_") === 0 ? "assets/SFX/" : "assets/V
 function sfx(name, vol){
   try{ const n = Date.now(), L = (window.__sfxLast = window.__sfxLast || {});
        if(L[name] && n - L[name] < 150) return; L[name] = n;
-       const a = new Audio(AssetLoader.url("assets/SFX/" + name + ".wav")); a.volume = vol == null ? .7 : vol; a.play().catch(()=>{}); }catch(e){}
+       const a = new Audio(AssetLoader.url("assets/SFX/" + name + audioExt(name))); a.volume = vol == null ? .7 : vol; a.play().catch(()=>{}); }catch(e){}
 }
 let _actx = null;
 function actx(){ try{ _actx = _actx || new (window.AudioContext || window.webkitAudioContext)(); if(_actx.state === "suspended") _actx.resume(); return _actx; }catch(e){ return null; } }
@@ -1832,9 +1838,9 @@ function engineDown(){
 }
 
 /* ---------- VOICE-OVER ----------
-   Every line plays assets/VO/<id>.wav. If the file is missing the line is
+   Every line plays assets/VO/<id>.m4a. If the file is missing the line is
    spoken by the device's Hindi text-to-speech, so the game is fully voiced before recording. */
-const VO_EXT = "wav";
+const VO_EXT = "m4a";
 /* measured length (s) of every VO file — visual cues are timed against it */
 const VO_DUR = {"vo_race_intro1":1.88,"vo_p1_q1":3.6,"vo_shabash":1.68,"vo_race_ready":1.12,"vo_race_start":1.84,"vo_gate_tutorial":5.24,"vo_gate_guided":2.16,"vo_gate_practice":2.68,"vo_gate_game":2.36,"vo_landing":15.48,"vo_retry":1.52,"vo_t1_1":5.6,"vo_t1_2":4.64,"vo_t1_3":10.36,"vo_t1_4":3.48,"vo_t1_5":3.68,"vo_t1_6":4.04,"vo_t1_7":6.0,"vo_t2_1":5.48,"vo_t2_2":8.28,"vo_t2_3":4.44,"vo_t2_4":4.48,"vo_t2_5":7.2,"vo_t2_6":1.68,"vo_t2_7":4.0,"vo_g1_1":6.04,"vo_g1_2":3.04,"vo_g1_3":7.6,"vo_g1_4":3.64,"vo_g1_5":5.16,"vo_g1_6":3.52,"vo_g1_7":7.16,"vo_g2_1":5.24,"vo_g2_2":5.24,"vo_g2_3":4.56,"vo_g2_4":4.08,"vo_g2_5":7.44,"vo_g2_6":1.92,"vo_g2_7":3.64,"vo_p1_q":8.0,"vo_p1_ok":4.76,"vo_p1_h2":7.12,"vo_p1_h3":2.48,"vo_p2_q":2.72,"vo_p2_ok":4.12,"vo_p2_h2":4.64,"vo_p2_h3":2.44,"vo_p3_q":5.24,"vo_p3_ok":4.44,"vo_p3_h2":5.0,"vo_p3_h3":3.0,"vo_p4_q":5.48,"vo_p4_ok":4.6,"vo_p4_h2":3.76,"vo_p4_h3":3.2,"vo_race_intro":2.2,"vo_race_win":3.6,"vo_end":2.8,"vo_race_hint_add":3.52,"vo_race_hint_sub":3.48,"vo_race_ok1":1.08,"vo_race_ok2":1.52,"vo_race_q1":2.52,"vo_race_a1":2.36,"vo_race_q2":2.8,"vo_race_a2":2.4,"vo_race_q3":2.4,"vo_race_a3":2.48,"vo_race_q4":2.72,"vo_race_a4":2.16,"vo_race_q5":2.56,"vo_race_a5":2.28,"vo_race_q6":2.48,"vo_race_a6":2.24,"vo_race_q7":2.4,"vo_race_a7":2.48};
 const VO_SCRIPT = {};             // id -> text, filled as lines are declared (exported to vo_script.csv)
@@ -3408,7 +3414,7 @@ function showEnd(){
     f.later(1440, () => { if(!talking) return; sw("talk"); talkLoop = setInterval(() => { if(talking && !f.dead) sw("talk"); else clearInterval(talkLoop); }, 2160); });
     say(VO_END).then(() => { talking = false; clearInterval(talkLoop); if(f.dead) return; $("endBtn").classList.add("show"); });
   };
-  try{ const j = new Audio(AssetLoader.url("assets/SFX/sfx_celebrate.wav")); j.volume = .7; j.onended = speak; j.onerror = speak; j.play().catch(speak); }catch(e){ speak(); }
+  try{ const j = new Audio(AssetLoader.url("assets/SFX/sfx_celebrate" + audioExt("sfx_celebrate"))); j.volume = .7; j.onended = speak; j.onerror = speak; j.play().catch(speak); }catch(e){ speak(); }
   f.later(1800, speak);
   f.later(8000, () => $("endBtn").classList.add("show"));
 }
@@ -3482,7 +3488,8 @@ window.exportScript = exportScript;
 function lessonAssetUrls(){
   const out = new Set(Object.keys(VO_DUR).map(k => "assets/VO/" + k + "." + VO_EXT));
   const src = document.documentElement.innerHTML;
-  (src.match(/assets\/[A-Za-z0-9_\/.\- ]+?\.(?:webp|svg|wav|woff2)/g) || []).forEach(u => out.add(u));
+  (src.match(/assets\/[A-Za-z0-9_\/.\- ]+?\.(?:webp|svg|m4a|wav|woff2)/g) || []).forEach(u => out.add(u));
+  SFX_ALL.forEach(n => out.add("assets/SFX/" + n + audioExt(n)));
   JR.forEach(j => ["side", "top", "rear"].forEach(v => out.add("assets/jet/" + v + "_" + j.c + ".webp")));
   JR.forEach(j => out.add("assets/jet/swifty_turn_" + j.c + "_v2.webp"));
   return [...out];
