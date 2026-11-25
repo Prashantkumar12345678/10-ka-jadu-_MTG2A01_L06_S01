@@ -77,32 +77,92 @@
   window.addEventListener("pagehide", pause);
   window.addEventListener("pageshow", function () { if (!document.hidden) resume(); });
 })();
-/* ASSET PRELOADER (reference HI02H04 AssetLoader, trimmed). Every file the lesson plays or shows is
-   downloaded once, up front, behind the title screen, and kept as an in-memory blob, so nothing waits on
-   the network mid-lesson. url(src) hands back the blob: URL when the file is in, else the original path -
-   a file:// run (where fetch is refused) or a failed download just behaves as before. */
 /* AUDIO FORMAT: VO and SFX are AAC in .m4a (plays in Chrome/Edge/Firefox, Safari/iOS and Android WebView).
    sfx_next and sfx_tap stay WAV: at 0.1 s the m4a container header alone makes them bigger than the WAV. */
 var AUDIO_WAV = { sfx_next: 1, sfx_tap: 1 };
 function audioExt(id) { return AUDIO_WAV[id] ? ".wav" : ".m4a"; }
 var SFX_ALL = ["sfx_burst", "sfx_celebrate", "sfx_correct", "sfx_next", "sfx_play", "sfx_seat", "sfx_tap", "sfx_whoosh",
                "sfx_win_applause", "sfx_win_trophy", "sfx_win_turn", "sfx_win_yay", "sfx_wrong"];
+/* ASSET PRELOADER. Every file the lesson plays or shows is downloaded once, up front, behind the title screen,
+   and kept as an in-memory blob, so nothing waits on the network mid-lesson. url(src) hands back the blob: URL
+   when the file is in, else the original path; fresh(src) hands back a NEW blob: URL each call (restarts an
+   animated webp, the job the old "?r=" cache-busters did, without going back to the network).
+   - progress is byte-weighted: ASSET_BYTES is the on-disk size of every file (regenerate it when assets change),
+     refined by Content-Length, read through a streaming reader; the reported value never goes down
+   - queue: the landing's own files first, then smallest-first, 5 at a time
+   - failure never blocks: a failed / refused (file://) / stalled (15 s without bytes) / over-long (90 s) transfer
+     counts as done and that file simply loads from its normal path when it is used */
+var ASSET_BYTES = {"assets/Images/last_swifty_happy.webp":723280,"assets/Images/last_swifty_shabaash.webp":686388,"assets/Images/last_swifty_talk.webp":764050,"assets/Images/race_dock.webp":82704,"assets/Images/race_dock_minimal_v2.webp":38926,"assets/Images/race_ocean.webp":58804,"assets/Images/race_title_3d_v3.webp":127468,"assets/Images/race_water_tile.webp":51082,"assets/Images/title_10ka_jadu.webp":65422,"assets/SFX/sfx_burst.m4a":8609,"assets/SFX/sfx_celebrate.m4a":8653,"assets/SFX/sfx_correct.m4a":7403,"assets/SFX/sfx_next.wav":3278,"assets/SFX/sfx_play.m4a":5580,"assets/SFX/sfx_seat.m4a":5286,"assets/SFX/sfx_tap.wav":3824,"assets/SFX/sfx_whoosh.m4a":6383,"assets/SFX/sfx_win_applause.m4a":21361,"assets/SFX/sfx_win_trophy.m4a":11252,"assets/SFX/sfx_win_turn.m4a":21469,"assets/SFX/sfx_win_yay.m4a":14532,"assets/SFX/sfx_wrong.m4a":6876,"assets/UI/bgdeco_spark.svg":219,"assets/UI/bgdeco_star.svg":390,"assets/UI/bgdeco_star_o.svg":447,"assets/UI/end_screen.webp":13198,"assets/UI/keypad_reference.webp":26898,"assets/UI/loader.webp":145124,"assets/UI/new_landing_swiftee_anim.webp":923562,"assets/UI/nudge_hand_new.svg":6860,"assets/UI/peeking_talk_up.webp":1235976,"assets/UI/race_speed_dial.svg":952,"assets/UI/start_card.webp":1024,"assets/UI/start_mascot.webp":9896,"assets/UI/startnew_bg_plain.webp":7920,"assets/UI/sw_anim_rest.webp":5604,"assets/UI/sw_explain_still.webp":18550,"assets/UI/sw_head_celebrate_anim.webp":390546,"assets/UI/sw_head_hint_anim.webp":435706,"assets/UI/sw_head_talking.webp":21900,"assets/UI/sw_head_tryagain_anim.webp":429222,"assets/VO/vo_end.m4a":16543,"assets/VO/vo_g1_1.m4a":28995,"assets/VO/vo_g1_2.m4a":17818,"assets/VO/vo_g1_3.m4a":35913,"assets/VO/vo_g1_4.m4a":19996,"assets/VO/vo_g1_5.m4a":26688,"assets/VO/vo_g1_6.m4a":19405,"assets/VO/vo_g1_7.m4a":34673,"assets/VO/vo_g2_1.m4a":26744,"assets/VO/vo_g2_2.m4a":26501,"assets/VO/vo_g2_3.m4a":24095,"assets/VO/vo_g2_4.m4a":21317,"assets/VO/vo_g2_5.m4a":35403,"assets/VO/vo_g2_6.m4a":12763,"assets/VO/vo_g2_7.m4a":20485,"assets/VO/vo_gate_game.m4a":14822,"assets/VO/vo_gate_guided.m4a":14350,"assets/VO/vo_gate_practice.m4a":16463,"assets/VO/vo_gate_tutorial.m4a":26682,"assets/VO/vo_landing.m4a":66951,"assets/VO/vo_p1_h2.m4a":33979,"assets/VO/vo_p1_h3.m4a":15193,"assets/VO/vo_p1_ok.m4a":24201,"assets/VO/vo_p1_q.m4a":37658,"assets/VO/vo_p1_q1.m4a":19738,"assets/VO/vo_p2_h2.m4a":23937,"assets/VO/vo_p2_h3.m4a":14810,"assets/VO/vo_p2_ok.m4a":21527,"assets/VO/vo_p2_q.m4a":15674,"assets/VO/vo_p3_h2.m4a":25781,"assets/VO/vo_p3_h3.m4a":17252,"assets/VO/vo_p3_ok.m4a":23424,"assets/VO/vo_p3_q.m4a":26654,"assets/VO/vo_p4_h2.m4a":20515,"assets/VO/vo_p4_h3.m4a":18050,"assets/VO/vo_p4_ok.m4a":23687,"assets/VO/vo_p4_q.m4a":28056,"assets/VO/vo_race_a1.m4a":14725,"assets/VO/vo_race_a2.m4a":15035,"assets/VO/vo_race_a3.m4a":15001,"assets/VO/vo_race_a4.m4a":14097,"assets/VO/vo_race_a5.m4a":14617,"assets/VO/vo_race_a6.m4a":14106,"assets/VO/vo_race_a7.m4a":14840,"assets/VO/vo_race_hint_add.m4a":20153,"assets/VO/vo_race_hint_sub.m4a":19468,"assets/VO/vo_race_intro.m4a":13896,"assets/VO/vo_race_intro1.m4a":12467,"assets/VO/vo_race_ok1.m4a":9476,"assets/VO/vo_race_ok2.m4a":10842,"assets/VO/vo_race_q1.m4a":15766,"assets/VO/vo_race_q2.m4a":16537,"assets/VO/vo_race_q3.m4a":15375,"assets/VO/vo_race_q4.m4a":16745,"assets/VO/vo_race_q5.m4a":15537,"assets/VO/vo_race_q6.m4a":15360,"assets/VO/vo_race_q7.m4a":15401,"assets/VO/vo_race_ready.m4a":8825,"assets/VO/vo_race_start.m4a":12782,"assets/VO/vo_race_win.m4a":20217,"assets/VO/vo_retry.m4a":10499,"assets/VO/vo_shabash.m4a":11664,"assets/VO/vo_t1_1.m4a":28044,"assets/VO/vo_t1_2.m4a":23890,"assets/VO/vo_t1_3.m4a":47646,"assets/VO/vo_t1_4.m4a":19304,"assets/VO/vo_t1_5.m4a":20606,"assets/VO/vo_t1_6.m4a":21592,"assets/VO/vo_t1_7.m4a":29697,"assets/VO/vo_t2_1.m4a":28143,"assets/VO/vo_t2_2.m4a":38088,"assets/VO/vo_t2_3.m4a":23437,"assets/VO/vo_t2_4.m4a":23691,"assets/VO/vo_t2_5.m4a":34992,"assets/VO/vo_t2_6.m4a":11798,"assets/VO/vo_t2_7.m4a":21385,"assets/fonts/Baloo2-700.woff2":86108,"assets/fonts/Baloo2-800.woff2":74512,"assets/jet/rear_blue.webp":14782,"assets/jet/rear_green.webp":14692,"assets/jet/rear_red.webp":13972,"assets/jet/rear_yellow.webp":15024,"assets/jet/side_blue.webp":19476,"assets/jet/side_green.webp":18708,"assets/jet/side_red.webp":21190,"assets/jet/side_yellow.webp":20904,"assets/jet/swifty_mounted_v3.webp":207674,"assets/jet/swifty_turn_blue_v2.webp":306384,"assets/jet/swifty_turn_green_v2.webp":286034,"assets/jet/swifty_turn_red_v2.webp":290018,"assets/jet/swifty_turn_yellow_v2.webp":288098,"assets/jet/top_blue.webp":13766,"assets/jet/top_green.webp":14174,"assets/jet/top_red.webp":13876,"assets/jet/top_riders_v1.webp":117594,"assets/jet/top_yellow.webp":15486,"assets/js/victory-sprite-renderer.js":10503,"assets/scenes/bg_classroom_v2.webp":50400,"assets/scenes/bg_terrace.webp":9052,"assets/swiftpal_buttons/btn-finish.svg":1316,"assets/swiftpal_buttons/btn-next-disabled.svg":673,"assets/swiftpal_buttons/btn-next.svg":1271,"assets/swiftpal_buttons/btn-play-round.svg":2645,"assets/swiftpal_buttons/btn-race-go.svg":1090,"assets/swiftpal_buttons/btn-race-start-v2.svg":1510};
 var AssetLoader = (function () {
-  var blobs = {}, started = false;
+  var blobs = {}, raw = {}, started = false, done = false, total = 0, got = 0, shown = 0, subs = [], waiters = [];
+  var STALL_MS = 15000, MAX_MS = 90000, LANES = 5;
+  var report = function () {
+    var p = total > 0 ? Math.min(1, got / total) : 1;
+    if (p > shown) { shown = p; subs.forEach(function (fn) { try { fn(shown); } catch (e) {} }); }
+  };
   var fetchOne = function (u) {
-    return fetch(u).then(function (r) { return r.ok ? r.blob() : null; })
-      .then(function (b) { if (b) blobs[u] = URL.createObjectURL(b); }).catch(function () {});
+    var w = ASSET_BYTES[u] || 30000, mine = 0, over = false;
+    var credit = function (n) { n = Math.min(n, w - mine); if (n > 0) { mine += n; got += n; report(); } };
+    return new Promise(function (resolve) {
+      var ctl = window.AbortController ? new AbortController() : null, stall = null, cap = null;
+      var finish = function () { if (over) return; over = true; clearTimeout(stall); clearTimeout(cap); credit(w); resolve(); };
+      var bail = function () { if (ctl) try { ctl.abort(); } catch (e) {} finish(); };
+      var poke = function () { clearTimeout(stall); stall = setTimeout(bail, STALL_MS); };
+      poke(); cap = setTimeout(bail, MAX_MS);
+      fetch(u, ctl ? { signal: ctl.signal } : undefined).then(function (r) {
+        if (!r.ok) return null;
+        var len = parseInt(r.headers.get("Content-Length"), 10);
+        if (len > 0 && len !== w && !r.headers.get("Content-Encoding")) { total += len - w; w = len; }
+        var type = r.headers.get("Content-Type") || "";
+        if (!r.body || !r.body.getReader) return r.blob();
+        var rd = r.body.getReader(), parts = [];
+        var pump = function () {
+          return rd.read().then(function (c) {
+            if (c.done) return new Blob(parts, { type: type });
+            parts.push(c.value); credit(c.value.byteLength); poke(); return pump();
+          });
+        };
+        return pump();
+      }).then(function (b) {
+        if (b && !over) { raw[u] = b; blobs[u] = URL.createObjectURL(b); }
+        finish();
+      }).catch(finish);
+    });
   };
   return {
     url: function (src) { return (src && blobs[src]) || src; },
+    fresh: function (src) {
+      return raw[src] ? URL.createObjectURL(raw[src]) : src + (src.indexOf("?") < 0 ? "?" : "&") + "r=" + Date.now();
+    },
+    onProgress: function (fn) { subs.push(fn); fn(shown); },
+    ready: function () { return done ? Promise.resolve() : new Promise(function (r) { waiters.push(r); }); },
+    isDone: function () { return done; },
     start: function (first, list) {
       if (started) return; started = true;
-      var rest = list.filter(function (u) { return first.indexOf(u) < 0; }), i = 0;
-      var worker = function () { if (i >= rest.length) return; var u = rest[i++]; return fetchOne(u).then(worker); };
-      Promise.all(first.map(fetchOne)).then(function () { for (var k = 0; k < 6; k++) worker(); });
+      var all = []; first.concat(list).forEach(function (u) { if (all.indexOf(u) < 0) all.push(u); });
+      all.forEach(function (u) { total += ASSET_BYTES[u] || 30000; });
+      var rest = all.filter(function (u) { return first.indexOf(u) < 0; })
+                    .sort(function (a, b) { return (ASSET_BYTES[a] || 30000) - (ASSET_BYTES[b] || 30000); });
+      var queue = first.filter(function (u) { return all.indexOf(u) >= 0; }).concat(rest), i = 0;
+      var lane = function () { if (i >= queue.length) return Promise.resolve(); return fetchOne(queue[i++]).then(lane); };
+      var lanes = []; for (var k = 0; k < LANES; k++) lanes.push(lane());
+      Promise.all(lanes).then(function () {
+        done = true; got = total; report(); waiters.splice(0).forEach(function (r) { r(); });
+      });
     }
   };
 })();
+/* blob: URL safety net. If a blob: source ever errors, fall back once to the real file. */
+function imgSet(img, src, fresh) {
+  var u = fresh ? AssetLoader.fresh(src) : AssetLoader.url(src);
+  img.onerror = u.indexOf("blob:") === 0 ? function () { img.onerror = null; img.src = fresh ? src + "?r=" + Date.now() : src; } : null;
+  img.src = u;
+}
+function audioFrom(src) {
+  var a = new Audio(AssetLoader.url(src));
+  if (a.src.indexOf("blob:") === 0) a.addEventListener("error", function () { a.src = src; a.play().catch(function () {}); }, { once: true });
+  return a;
+}
 </script>
 <title>10 का जादू · MTG2A01_L06_S01</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%9F%3C/text%3E%3C/svg%3E">
@@ -150,7 +210,8 @@ button{font-family:inherit;}
 .audio-chip{position:absolute;top:var(--chip-top);left:var(--chip-left);width:var(--chip-size);height:var(--chip-size);z-index:41;cursor:pointer;filter:drop-shadow(0 3px 6px rgba(0,0,0,.22));transition:transform .12s;border-radius:50%;background:transparent;border:none;padding:0;}
 .audio-chip:active{transform:scale(.95);}
 .audio-chip svg,.tut-audio svg,.sg-vo svg{width:100%;height:100%;display:block;}
-body.vo-spk .audio-chip,body.vo-spk .tut-audio{pointer-events:none;opacity:.5;filter:grayscale(1) brightness(1.2);}
+/* one rule for every speaker: while a VO plays it is grey + not clickable (waves animate); when clickable it is plain blue and still */
+body.vo-spk .audio-chip,body.vo-spk .tut-audio,body.vo-spk .sg-vo{pointer-events:none;opacity:.5;filter:grayscale(1) brightness(1.2);}
 .mascot-wrap{position:absolute;left:var(--mascot-left);top:var(--mascot-top);width:var(--mascot-size);height:var(--mascot-size);z-index:40;}
 .mascot-circle{width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;background:#9DDBF5;border:4px solid #fff;box-shadow:0 6px 14px rgba(0,47,118,.20);}
 .mascot-img{width:100%;height:100%;display:block;object-fit:cover;}
@@ -290,11 +351,16 @@ body.loaded .sg-land{animation-play-state:running;}
 .sg-title .hl-sub{color:#16A34A;}
 .sg-mini{display:block;filter:drop-shadow(0 5px 7px rgba(0,47,118,.16));}
 .sg-vo{position:absolute;left:83px;bottom:-12px;z-index:5;width:70px;height:70px;background:none;border:none;padding:0;cursor:pointer;}
-body.is-start .sg-vo{animation:sgVoIn .34s ease-out .78s both;}
+body.is-start .sg-vo{animation:sgVoIn .34s ease-out .78s backwards;}
 .sg-vo:active{transform:scale(.92);}
 .sg-btn{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);z-index:4;width:140px;height:140px;padding:0;border:0;border-radius:50%;cursor:pointer;
   background:transparent url("assets/swiftpal_buttons/btn-play-round.svg") center/140px 140px no-repeat;animation:sgBtnPulse 1.4s ease-in-out infinite;}
 .sg-btn.sg-waiting{visibility:hidden;opacity:0;animation:none;pointer-events:none;}
+/* loading bar in the Play button's spot: only seen when Swifty has finished the landing line and files are still downloading */
+.sg-load{display:none;position:absolute;left:50%;bottom:88px;transform:translateX(-50%);z-index:4;width:240px;height:22px;border-radius:99px;background:#fff;border:3px solid #fff;box-shadow:0 4px 0 #0B3D8C,0 8px 14px rgba(0,47,118,.22);overflow:hidden;}
+.sg-load.show{display:block;animation:sgLoadIn .3s ease-out both;}
+@keyframes sgLoadIn{0%{opacity:0;transform:translateX(-50%) scale(.8);}100%{opacity:1;transform:translateX(-50%) scale(1);}}
+.sg-load i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(180deg,#5AC8FA,#1E63D6);transition:width .25s linear;}
 .sg-btn.sg-appear{animation:sgBtnAppear .45s cubic-bezier(.34,1.56,.64,1) both,sgBtnPulse 1.4s ease-in-out .45s infinite;}
 .sg-btn.sg-pressed{animation:none;pointer-events:none;opacity:.85;}
 .boot-loader{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;align-items:center;justify-content:center;}
@@ -848,8 +914,6 @@ body .stage .jp-go:not(:disabled):active{animation:none !important;transform:tra
 body .stage .jp-go.jp-wait{display:none !important;}
 .jp-pick.jp-choosemode .jp-boat:not(.mine){cursor:pointer;}
 .jp-pick .jp-swifty.jp-gone{opacity:0;transform:translateY(40px) scale(.9);transition:opacity .35s,transform .35s;}
-.sg-vo.sg-vo-call{animation:sgBtnPulse2 1.1s ease-in-out infinite !important;}
-@keyframes sgBtnPulse2{0%,100%{transform:scale(1);}50%{transform:scale(1.18);}}
 /* Last screen: Swifty keeps one fixed box (reference size 330px, art is 400x564) and the finish button's
    space is reserved from the start, so switching happy/shabaash/talk/still never moves her. */
 body .end-screen .end-mascot{width:330px;height:465px;flex:none;object-fit:contain;}
@@ -994,6 +1058,24 @@ html.no-anim *,html.no-anim *::before,html.no-anim *::after{animation:none !impo
 .fx-layer .fx-confetti .f{width:calc(var(--w) * var(--z) * var(--scale, 1) * var(--fx-size, 1));
   height:calc(var(--h) * var(--z) * var(--scale, 1) * var(--fx-size, 1));}
 
+/* Review 25-Nov — race: no clock / battery (panel padding back to normal); Swifty's boat always marked; question first in the middle */
+.stage.race-mode .jr-panel{padding:15px 40px 22px;}
+.stage.race-mode .jr-band{transition:transform .5s cubic-bezier(.3,.7,.3,1);}
+.stage.race-mode .jr-panel.q-intro .jr-band{transform:translateY(44px);}
+.stage.race-mode .jr-btn{transition:transform .12s,filter .15s,opacity .3s,scale .4s cubic-bezier(.34,1.56,.64,1);}
+.stage.race-mode .jr-btn:nth-child(1){transition-delay:0s,0s,.45s,.45s;}
+.stage.race-mode .jr-btn:nth-child(2){transition-delay:0s,0s,.65s,.65s;}
+.stage.race-mode .jr-btn:nth-child(3){transition-delay:0s,0s,.85s,.85s;}
+.stage.race-mode .jr-panel.q-intro .jr-btn{opacity:0;scale:.5;pointer-events:none;transition-delay:0s;}
+.jt-jet.me .jt-craft{filter:drop-shadow(0 0 1.5px #FFFDE6) drop-shadow(0 0 3px #FFF7A0) drop-shadow(0 0 8px #FFE83A) drop-shadow(0 0 16px rgba(255,226,40,.75));}   /* bright rim + soft yellow glow (reference) */
+.jt-me-mark{position:absolute;left:50%;top:-50px;width:54px;height:42px;margin-left:-27px;z-index:4;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 46%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23FFE45C%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%23FFBC1F%22/%3E%3Cstop offset=%221%22 stop-color=%22%23F29100%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M9 2.5H51Q58.5 2.5 54.8 8.8L34.6 41.2Q30 47.8 25.4 41.2L5.2 8.8Q1.5 2.5 9 2.5Z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M12.5 8H47.5Q51.5 8 49.6 11.4L32.4 37.4Q30 41 27.6 37.4L10.4 11.4Q8.5 8 12.5 8Z%22 fill=%22url%28%23g%29%22 stroke=%22%23DE8600%22 stroke-width=%221.6%22/%3E%3Cpath d=%22M15.5 11H44.5L30 19.5Z%22 fill=%22%23FFF3B0%22 opacity=%22.55%22/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 3px 3px rgba(0,40,80,.25));animation:meMark 1s ease-in-out infinite;}
+@keyframes meMark{0%,100%{translate:0 0;}50%{translate:0 6px;}}
+.victory-camera .jt-me-mark{opacity:0;transition:opacity .35s;}
+/* Review 25-Nov: every yellow highlight is also a pop; the tray itself pops when the 10 / the frame is named */
+.tf-ctr.hl{animation:ctrPop .55s cubic-bezier(.34,1.56,.64,1);}
+@keyframes ctrPop{0%{scale:1;}45%{scale:1.3;}100%{scale:1.06;}}
+.tf-frame.pop{animation:framePop .65s cubic-bezier(.34,1.56,.64,1);transform-origin:50% 50%;}
+@keyframes framePop{0%{scale:1;}45%{scale:1.09;}100%{scale:1;}}
 </style>
 </head>
 <body class="is-start">
@@ -1033,6 +1115,7 @@ html.no-anim *,html.no-anim *::before,html.no-anim *::after{animation:none !impo
       <div class="sg-content"><div class="sg-art" id="sgHero"></div></div>
       <button class="sg-vo" id="sgVo" type="button" aria-label="सुनो"></button>
       <button class="sg-btn sg-waiting" id="sgBtn" aria-label="शुरू करें"></button>
+      <div class="sg-load" id="sgLoad" role="progressbar" aria-label="लोड हो रहा है"><i id="sgLoadFill"></i></div>
     </div>
   </div>
 
@@ -1121,7 +1204,7 @@ try{ if(/[?&]still=1/.test(location.search))
          if(_last[f] && _now - _last[f] < 150) return; _last[f] = _now;
          var dir = (typeof audioDir === "function") ? audioDir(f)
                  : (f.indexOf("sfx_") === 0 ? "assets/SFX/" : "assets/VO/");
-         var a = new Audio(AssetLoader.url(typeof bustAudio==="function"?bustAudio(dir+f+audioExt(f)):dir+f+audioExt(f))); a.volume = 0.7;   /* m4a (see AUDIO FORMAT) */
+         var a = audioFrom(typeof bustAudio==="function"?bustAudio(dir+f+audioExt(f)):dir+f+audioExt(f)); a.volume = 0.7;   /* m4a (see AUDIO FORMAT) */
          a.play().catch(function(){}); }catch(e){}
   }
 var CONF = [
@@ -1813,7 +1896,7 @@ function audioDir(f){ return f.indexOf("sfx_") === 0 ? "assets/SFX/" : "assets/V
 function sfx(name, vol){
   try{ const n = Date.now(), L = (window.__sfxLast = window.__sfxLast || {});
        if(L[name] && n - L[name] < 150) return; L[name] = n;
-       const a = new Audio(AssetLoader.url("assets/SFX/" + name + audioExt(name))); a.volume = vol == null ? .7 : vol; a.play().catch(()=>{}); }catch(e){}
+       const a = audioFrom("assets/SFX/" + name + audioExt(name)); a.volume = vol == null ? .7 : vol; a.play().catch(()=>{}); }catch(e){}
 }
 let _actx = null;
 function actx(){ try{ _actx = _actx || new (window.AudioContext || window.webkitAudioContext)(); if(_actx.state === "suspended") _actx.resume(); return _actx; }catch(e){ return null; } }
@@ -1896,10 +1979,14 @@ function say(line, onStart){
       }catch(e){ holdOut(); }
     };
     if(line.id){
-      const a = new Audio(AssetLoader.url("assets/VO/" + line.id + "." + VO_EXT)); curAudio = a; a.playbackRate = voRate(line);
-      a.onended = fin; a.onerror = () => { if(curAudio === a) tts(); };
+      const file = "assets/VO/" + line.id + "." + VO_EXT, a = new Audio(AssetLoader.url(file)); curAudio = a; a.playbackRate = voRate(line);
+      a.onended = fin;
+      let retry = false;
+      a.onerror = () => { if(curAudio !== a) return;
+        if(!retry && a.src.indexOf("blob:") === 0){ retry = true; a.src = file; a.playbackRate = voRate(line); a.play().catch(() => { if(curAudio === a) tts(); }); }   // blob failed: once more from the file
+        else tts(); };
       a.addEventListener("playing", () => { line.heard = true; heard(); }, { once:true });
-      a.play().catch(() => { if(curAudio === a) tts(); });
+      a.play().catch(() => { if(curAudio === a && !retry) tts(); });
     } else tts();
   });
 }
@@ -1935,14 +2022,14 @@ let _moodT = null;
 function setMood(m){
   const img = $("swBuddyImg"), w = $("swBuddy"); if(!img) return;
   const expr = SW_POSE[m] || "talking";
-  img.src = "assets/UI/sw_head_" + expr + (expr !== "talking" ? "_anim" : "") + ".webp" + (expr === "celebrate" ? "?r=" + Date.now() : "");
+  imgSet(img, "assets/UI/sw_head_" + expr + (expr !== "talking" ? "_anim" : "") + ".webp", expr === "celebrate");
   w.classList.remove("pop"); void w.offsetWidth; w.classList.add("pop");
   clearTimeout(_moodT);
   if(m !== "talk") _moodT = setTimeout(() => setMood("talk"), m === "happy" ? 2600 : 2200);
 }
 
 /* ---------- nudge hand ---------- */
-const nudge = { target:null, ms:0, timer:null };
+const nudge = { target:null, ms:0, timer:null, show:null, hand:true };
 function stagePoint(target){
   const st = $("stage").getBoundingClientRect(), s = st.width / STAGE_W, r = target.getBoundingClientRect();
   return { x:(r.left + r.width / 2 - st.left) / s, y:(r.top + r.height / 2 - st.top) / s };
@@ -2026,21 +2113,33 @@ function boardPoint(board, x, y){
 }
 function hideHand(){ $("nudgeHand").classList.remove("show","still","tap"); }
 function tapHand(){ const h = $("nudgeHand"); h.classList.remove("tap"); void h.offsetWidth; h.classList.add("tap"); }
-/* idle nudge — NO hand. If the child does nothing for a while, the question is spoken again and the
-   thing to touch gently pulses (the box to tap, the balls to move, the keypad…). Any touch restarts the clock. */
-function armNudge(target, ms){ disarmNudge(); nudge.target = target; nudge.ms = ms; nudge.timer = setTimeout(idleCall, ms); }
-function disarmNudge(){ clearTimeout(nudge.timer); nudge.target = null; hideHand(); }
+/* tap nudge (review 25-Nov: "whenever the user is supposed to tap, give a hand nudge as well, just pulsing won't work").
+   While a tap is awaited the hand points at the thing to touch; after a touch it steps away and comes back on what is
+   still to be touched. If the child does nothing for a while, the question is spoken again, the target pulses and the
+   hand shows it again. opts.hand === false: pulse only (MCQ / race before the answer is shown — the hand would give it away). */
+function nudgeEl(){
+  const t = nudge.target; if(!t) return null;
+  if(t.classList && t.classList.contains("tf-ctr")){ const l = document.querySelector(".tf-ctr.live"); if(l) return l; }
+  return t.isConnected ? t : null;
+}
+function showNudgeHand(){ if(!nudge.hand || document.body.classList.contains("vo-lock")) return; const e = nudgeEl(); if(e) handAt(e); }
+function armNudge(target, ms, opts){
+  disarmNudge(); nudge.target = target; nudge.ms = ms; nudge.hand = !(opts && opts.hand === false);
+  nudge.timer = setTimeout(idleCall, ms); nudge.show = setTimeout(showNudgeHand, 900);
+}
+function disarmNudge(){ clearTimeout(nudge.timer); clearTimeout(nudge.show); nudge.target = null; hideHand(); }
 function idleCall(){
   const t = nudge.target; if(!t || !t.isConnected) return;
   const live = t.classList.contains("tf-ctr") ? [...document.querySelectorAll(".tf-ctr.live")] : [];
   if(!(FLOW && FLOW.replayCues)) (live.length ? live : [t]).forEach(e => { e.classList.remove("idle-call"); void e.offsetWidth; e.classList.add("idle-call"); setTimeout(() => e.classList.remove("idle-call"), 2500); });
-  replay();
+  replay(); showNudgeHand();
   const line = FLOW && FLOW.replay, len = line ? (VO_DUR[line.id] || 3) * 1000 : 0;
   nudge.timer = setTimeout(idleCall, nudge.ms + len);          // still nothing? ask again after the line + another wait
 }
-document.addEventListener("pointerdown", () => {           // any touch restarts the idle clock
+document.addEventListener("pointerdown", () => {           // any touch restarts the idle clock; the hand steps away and comes back
   if(!nudge.target) return;
   clearTimeout(nudge.timer); nudge.timer = setTimeout(idleCall, nudge.ms);
+  if(nudge.hand){ hideHand(); clearTimeout(nudge.show); nudge.show = setTimeout(showNudgeHand, 1400); }
 }, true);
 const NUDGE_MS = { tutorial:7000, guided:7000, practice:7000, game:7000 };   // 7 s of nothing → repeat the question
 
@@ -2132,6 +2231,8 @@ class Board{
   allGood(){ this.undimmed(this.all()).forEach((c, i) => setTimeout(() => { c.el.classList.remove("hl"); c.el.classList.add("good"); }, i * 50)); }   // the answer: every ball still counted turns green
   dim(c){ c.dim = true; c.el.classList.add("dim"); c.el.classList.remove("live","good"); }
   live(list, on){ list.forEach(c => c.el.classList.toggle("live", on)); }
+  popFrame(){ this.frameEl.classList.remove("pop"); void this.frameEl.offsetWidth; this.frameEl.classList.add("pop"); }
+  hlTen(ms){ this.popFrame(); this.hlFrame(ms); }          // "10 बन गया" / the frame is named: tray + its balls pop
   hlFrame(ms){ this.frameEl.classList.remove("hl"); void this.frameEl.offsetWidth; this.frameEl.classList.add("hl"); this.hlList(this.undimmed(this.frame), ms); }
   /* highlight = the balls brighten and pulse gently where they are; they never move */
   hlList(list, ms){ list.forEach(c => { c.el.classList.remove("hl"); void c.el.offsetWidth; c.el.classList.add("hl"); clearTimeout(c._hlT); c._hlT = setTimeout(() => c.el.classList.remove("hl"), ms || 2400); }); }
@@ -2248,7 +2349,7 @@ async function animAdd(flow, host, a, b, line){
   await flow.say(line, [
     [0, () => { board.split([need, rest]); board.labels(a, [need, rest]); }],
     [.43, () => board.groups[0].slice().forEach((c, i) => flow.later(i * 500, () => { board.toFrame(c); sfx("sfx_seat", .5); }))],
-    [.66, () => { board.labels(10, ["", rest]); board.setNear(true); }]
+    [.66, () => { board.labels(10, ["", rest]); board.setNear(true); board.hlTen(1400); }]
   ]);
   return board;
 }
@@ -2261,8 +2362,8 @@ async function animSub(flow, host, n, m, line){
   // "पहले 10 तक आइए" → the loose ones go; "फिर बाकी 1 घटाइए" → the rest go from the ten; what is left turns green
   await flow.say(line, [
     [0, () => { board.groups[0].forEach((c, i) => flow.later(i * 150, () => { board.dim(c); sfx("sfx_tap", .35); })); board.labels(10, [""]); }],
-    [.5, () => { for(let k = 0; k < rest; k++) flow.later(k * 300, () => { board.dim(board.frame[9 - k]); sfx("sfx_tap", .5); }); }],
-    [.9, () => { board.labels(10 - rest, [""]); board.frame.slice(0, 10 - rest).forEach(c => c.el.classList.add("good")); }]
+    [.5, () => { board.labels("", [""]); for(let k = 0; k < rest; k++) flow.later(k * 300, () => { board.dim(board.frame[9 - k]); sfx("sfx_tap", .5); }); }],
+    [.9, () => { board.frame.slice(0, 10 - rest).forEach(c => c.el.classList.add("good")); }]   // review 25-Nov: no answer number — the child still has to find it
   ]);
   return board;
 }
@@ -2369,17 +2470,20 @@ RACE_QS.forEach((q, i) => {
 const VO_RACE_HINT_ADD = V("vo_race_hint_add", "पहले 10 बनाइए, फिर बाकी जोड़िए।");
 const VO_RACE_HINT_SUB = V("vo_race_hint_sub", "पहले 10 तक आइए, फिर बाकी घटाइए।");
 const VO_RACE_OK = [V("vo_race_ok1","सही!"), V("vo_race_ok2","बहुत बढ़िया!")];
+/* review 25-Nov: one short "what to do" line, spoken only (no text on screen); it plays once vo_race_howto is recorded */
+const RACE_HOWTO = V("vo_race_howto", "सही उत्तर चुनिए और अपनी नाव आगे बढ़ाइए!");
 
 /* ---------- slide renderers ---------- */
 /* "यहाँ 8 हैं और यहाँ 5 हैं" — first only the tray's balls turn yellow and grow, then switch off; then only the loose ones */
 /* where the frame / the loose group are named in each "यहाँ…" line (05-Nov recordings); whole = "ये कुल 13 गोले हैं" lights all first */
-const HERE_AT = { vo_t1_2:{ frame:0, group:.69 }, vo_g1_2:{ frame:0, group:.53 },
-                  vo_t2_2:{ whole:true, frame:.42, group:.76 }, vo_g2_2:{ whole:true, frame:.52, group:.76 } };
+const HERE_AT = { vo_t1_2:{ frame:0, group:.69, ten:.45 }, vo_g1_2:{ frame:0, group:.53 },
+                  vo_t2_2:{ whole:true, frame:.42, group:.76, ten:.6 }, vo_g2_2:{ whole:true, frame:.52, group:.76, ten:.52 } };   // ten = where "फ्रेम" / "ये 10" is said
 function hereCues(board, line){
   const len = (VO_DUR[line.id] || 3) * 1000 / voRate(line), at = HERE_AT[line.id] || { frame:0, group:.55 };
   const cues = [[at.frame, () => board.hlFrame(len * (at.group - at.frame))], [at.group, () => board.hlList(board.groups[0], len * (1 - at.group))]];
   if(at.whole) cues.unshift([0, () => { board.hlFrame(len * at.frame); board.hlList(board.groups[0], len * at.frame); }]);
-  return cues;
+  if(at.ten != null) cues.unshift([at.ten, () => board.hlTen(len * Math.max(.1, at.group - at.ten))]);
+  return cues.sort((x, y) => x[0] - y[0]);
 }
 /* Intro (QA doc): the sentence starts alone in the middle of the screen; on "आइए, इसे…" the counters come in
    and the sentence slides up to its place. The numbers under the counters come with "यह 8 है…" (introLabels). */
@@ -2427,7 +2531,7 @@ R.demoAdd = async (ctx, s, f) => {
   sfx("sfx_correct", .45);
   await f.wait(T.beat * 2);
   // "अब 10 बन गया। 3 ब्लॉक अभी बाकी हैं।" — the 10 and then the remaining 3 light up
-  await f.say(vo.s5, [[0, () => board.hlFrame(1500)], [.49, () => board.hlList(board.groups[1])]]);
+  await f.say(vo.s5, [[0, () => board.hlTen(1500)], [.49, () => board.hlList(board.groups[1])]]);
   // "अब इन 3 ब्लॉकों को 10 में जोड़ते हैं" — the 3 slide up to the 10, then 10 + 3 = 13
   await f.say(vo.s6);
   { const c = board.groups[1][0];
@@ -2441,7 +2545,7 @@ R.demoAdd = async (ctx, s, f) => {
   eq.set(a + b, "done"); sfx("sfx_correct", .6);
   await f.wait(T.beat * 2);
   // "तो यहाँ 8 जोड़ 5 बराबर 13। पहले 10 बनाया, फिर बाकी 3 जोड़े।" — each part of the equation lights with the voice
-  await f.say(vo.s7, [...eq.partCues([[0, 1000, 1340], [1, 1340, 1680], [2, 1680, 2100], [3, 2100, 2650], [4, 2700, 3400]]), [.64, () => board.hlFrame(1500)], [.83, () => board.hlList(board.groups[1])]]);
+  await f.say(vo.s7, [...eq.partCues([[0, 1000, 1340], [1, 1340, 1680], [2, 1680, 2100], [3, 2100, 2650], [4, 2700, 3400]]), [.64, () => board.hlTen(1500)], [.83, () => board.hlList(board.groups[1])]]);
   complete();
 };
 
@@ -2497,13 +2601,13 @@ R.guidedAdd = async (ctx, s, f) => {
     board.enableTapMove(mover.slice(), () => { moved++; hideHand(); board.labels(a + moved, [need - moved || "", rest]); if(board.frame.length === 10) done(); });
     armNudge(mover[0].el, NUDGE_MS.guided);
     f.later(600, () => { if(board.frame.length < 10) tapShow(); });       // the hand shows it once more meanwhile
-    f.later(600 + T.tap + 1400, hideHand);
+    f.later(600 + T.tap + 1400, () => { hideHand(); f.later(400, showNudgeHand); });
   });
   disarmNudge(); sfx("sfx_correct", .6); setMood("happy");
   board.labels(10, ["", rest]);
   await f.wait(T.beat * 2);
   voLock(true);
-  await f.say(vo.s5, [[.63, () => board.hlList(board.groups[1])]]);
+  await f.say(vo.s5, [[.2, () => board.hlTen(1600)], [.63, () => board.hlList(board.groups[1])]]);
   f.replay = vo.s6;
   await f.say(vo.s6);
   voLock(false);
@@ -2524,7 +2628,7 @@ R.guidedAdd = async (ctx, s, f) => {
   voLock(true);
   await f.say(VO_SHABASH);                                  // same as G2: the confetti lands on "शाबाश!"
   await f.say(vo.s7, [...eq.partCues([[0, 850, 1400], [1, 1450, 1850], [2, 1850, 2500], [3, 2550, 3100], [4, 3100, 3900]]),
-                      [.63, () => board.hlFrame(1500)], [.82, () => board.hlList(board.groups[1], 1800)]]);   // "पहले 10 बनाया" → the 10 glow orange, "फिर बाकी 3 जोड़े" → the 3 (as in T1)
+                      [.63, () => board.hlTen(1500)], [.82, () => board.hlList(board.groups[1], 1800)]]);   // "पहले 10 बनाया" → the 10 glow orange, "फिर बाकी 3 जोड़े" → the 3 (as in T1)
   voLock(false);
   complete();
 };
@@ -2631,13 +2735,11 @@ async function answerLadder(f, eq, label, ans, vo, hint2){
   while(true){
     let v;
     if(f.pad){
-      if(f.pad.el.classList.contains("closed")){            // tap the "?" first — then the keypad opens
-        armNudge(eq.box, NUDGE_MS.practice);
-        await f.until(done => { eq.box.onclick = () => { if(!document.body.classList.contains("vo-lock")){ eq.box.onclick = null; done(); } }; });
-        disarmNudge(); f.pad.open();
+      if(f.pad.el.classList.contains("closed")){            // review 25-Nov: the 10 is made → the keypad opens by itself (pops in once)
+        f.pad.open();
         await f.wait(450);
       }
-      f.pad.on(true); armNudge(f.pad.el, NUDGE_MS.practice);
+      f.pad.on(true); armNudge(f.pad.el, NUDGE_MS.practice, { hand:false });
       v = await f.gate(f.pad.read(eq.box));
       f.pad.on(false); disarmNudge();
     } else {
@@ -2773,10 +2875,17 @@ R.mcq = async (ctx, s, f) => {
   await f.say(vo.q, [[s.op === "-" ? .55 : .63, () => { eq.box.classList.add("ready"); if(s.op === "-") eq.box.classList.add("call"); }]]);
   eq.box.classList.remove("ready", "call");
   voLock(false);
-  let wrong = 0;
+  let wrong = 0, still = null;
+  // the hint board sits a bit smaller under the sentence, options underneath; centre what is actually on screen
+  const placeHint = h => {
+    stageEl.classList.add("with-hint"); h.classList.add("mini"); grid.classList.remove("away");
+    const st = $("stage").getBoundingClientRect(), k = st.width / STAGE_W, rs = [...h.querySelectorAll(".tf-frame,.tf-ctr")].map(e => e.getBoundingClientRect());
+    const mid = (Math.min(...rs.map(r => r.left)) + Math.max(...rs.map(r => r.right))) / 2;
+    h.style.transform = `translateX(${(st.left + st.width / 2 - mid) / k}px)`;
+  };
   while(true){
     // never point at an option — that would give the answer away (after the 3rd wrong try the right one is already shown)
-    armNudge(wrong >= 3 ? cells.find(c => +c.dataset.v === ans) : eq.box, NUDGE_MS.practice);
+    armNudge(wrong >= 3 ? cells.find(c => +c.dataset.v === ans) : eq.box, NUDGE_MS.practice, { hand: wrong >= 3 });
     const cell = await f.until(done => cells.forEach(c => c.onclick = () => { if(!document.body.classList.contains("vo-lock")) done(c); }));
     disarmNudge();
     if(+cell.dataset.v === ans){
@@ -2791,20 +2900,26 @@ R.mcq = async (ctx, s, f) => {
     cell.classList.remove("wrong-flash"); void cell.offsetWidth; cell.classList.add("wrong-flash");
     voLock(true);
     await f.wait(600);
-    if(wrong === 1){ await f.say(VO_RETRY); }
+    if(wrong === 1){
+      // review 25-Nov: "फिर से करिए" alone lets the child guess — the first wrong try shows a and b as counters (no answer)
+      cell.classList.remove("wrong-flash");
+      still = el("div", "mcq-hint"); stageEl.appendChild(still);
+      const need = 10 - a, bd = op === "+" ? new Board(still, { frame:a, loose:[b], maxLoose: 5 * STEP + (need && b - need >= 5 ? STEP + GROUP_GAP : 0), lblGap:12 })
+                                           : new Board(still, { frame:10, loose:[a - 10], lblGap:12 });
+      if(op === "+") bd.labels(a, [b]); else bd.labels(10, [a - 10]);
+      placeHint(still);
+      await f.say(VO_RETRY, [[0, () => { bd.hlFrame(1300); bd.hlList(bd.groups[0], 1300); }]]);
+    }
     else if(wrong === 2){
       cell.classList.remove("wrong-flash");
       setMood("hint");
+      if(still){ still.remove(); still = null; stageEl.classList.remove("with-hint"); }
       grid.classList.add("away");                                   // counters appear temporarily
       const h = el("div", "mcq-hint"); stageEl.appendChild(h);
       if(op === "+") await animAdd(f, h, a, b, vo.h2); else await animSub(f, h, a, b, vo.h2);
       await f.wait(800);
       // the hint stays where it is, just a bit smaller, and the options come back underneath it
-      stageEl.classList.add("with-hint"); h.classList.add("mini"); grid.classList.remove("away");
-      // the board is laid out for frame + loose row; centre what is actually on screen under the sentence
-      const st = $("stage").getBoundingClientRect(), k = st.width / STAGE_W, rs = [...h.querySelectorAll(".tf-frame,.tf-ctr")].map(e => e.getBoundingClientRect());
-      const mid = (Math.min(...rs.map(r => r.left)) + Math.max(...rs.map(r => r.right))) / 2;
-      h.style.transform = `translateX(${(st.left + st.width / 2 - mid) / k}px)`;
+      placeHint(h);
       await f.wait(500);
     } else {
       cell.classList.remove("wrong-flash");
@@ -2875,21 +2990,16 @@ R.race = async (ctx, s, f) => {
     pick.appendChild(b); return b;
   });
   const swifty = el("img", "jp-swifty"); swifty.src = "assets/UI/sw_explain_still.webp"; swifty.alt = "Swifty"; pick.appendChild(swifty);
-  const go = el("button", "jp-go");
-  go.type = "button"; go.setAttribute("aria-label", "दौड़ शुरू करें"); go.classList.add("jp-wait"); pick.appendChild(go);
   let me = -1;
   boats.forEach(b => b.setAttribute("aria-pressed", "false"));
 
-  /* step 1 — race title: title + jet skis standing still, no Swifty, only the Play button */
+  /* step 1 — race title: title + jet skis standing still, no Swifty. Review 25-Nov: no Play button here —
+     after the title line the game introduction follows by itself. */
   pick.classList.add("jp-titlemode");
   f.replay = vo.intro;
-  if(!QUICK){ voLock(true); await f.wait(500); await f.say(vo.intro); voLock(false); }
-  go.classList.remove("jp-wait");   // Play pops in only after the intro VO has finished
-  armNudge(go, NUDGE_MS.game);
-  await f.until(done => { go.onclick = () => done(); if(QS.has("pick") || QUICK) done(); });
-  disarmNudge(); sfx("sfx_play", .7);
+  if(!QUICK){ voLock(true); await f.wait(500); await f.say(vo.intro); voLock(false); await f.wait(400); }
 
-  /* step 2 — title and Play leave, Swifty walks in and asks the child to choose; the jet skis come alive */
+  /* step 2 — the title leaves, Swifty walks in and asks the child to choose; the jet skis come alive */
   pick.classList.remove("jp-titlemode"); pick.classList.add("jp-choosemode");
   await f.wait(700);
   f.replay = vo.pick;
@@ -2899,7 +3009,7 @@ R.race = async (ctx, s, f) => {
       b.onclick = () => { if(me >= 0) return; done(i); };
       b.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); b.click(); } };
     });
-    armNudge(boats[0], NUDGE_MS.game);
+    armNudge(boats[0], NUDGE_MS.game, { hand:false });   // boat choice: any boat is right — no hand (review 25-Nov)
     if(QS.has("pick") || QUICK) done(+QS.get("pick") || 0);
   });
   disarmNudge();
@@ -2970,7 +3080,7 @@ R.race = async (ctx, s, f) => {
     const riderIndex = i === me ? 0 : ++rivalIndex;
     const rider = riderTypes[riderIndex];
     const name = i === me ? "आप" : rivalNames[riderIndex - 1];
-    const e = el("div", "jt-jet" + (i === me ? " me" : ""), `<div class="jt-wake"></div><div class="jt-craft" role="img" aria-label="${i === me ? "Swifty" : name} की नाव"><img src="assets/jet/top_${j.c}.webp" alt=""><span class="jt-rider" data-rider="${rider}" aria-hidden="true"></span></div><span class="jr-tag">${name}</span>`);
+    const e = el("div", "jt-jet" + (i === me ? " me" : ""), `<div class="jt-wake"></div><div class="jt-craft" role="img" aria-label="${i === me ? "Swifty" : name} की नाव"><img src="assets/jet/top_${j.c}.webp" alt=""><span class="jt-rider" data-rider="${rider}" aria-hidden="true"></span></div>${i === me ? '<span class="jt-me-mark" aria-hidden="true"></span>' : ""}`);
     e.querySelector(".jt-rider").style.backgroundPosition = `${riderIndex % 2 * 100}% ${Math.floor(riderIndex / 2) * 100}%`;
     world.appendChild(e);
     return { el:e, img:e.querySelector(".jt-craft"), i, p:0, target:0, v:0, x:LANES[lane], ph:Math.random() * 6, lean:0,
@@ -3066,9 +3176,6 @@ R.race = async (ctx, s, f) => {
   const popText = t => { pop.textContent = t; pop.classList.remove("show"); void pop.offsetWidth; pop.classList.add("show"); };
 
   const panel = el("div", "jr-panel"); world.appendChild(panel);
-  const dial = el("div", "jr-dial", '<i class="jr-needle"></i>'); dial.setAttribute("aria-hidden", "true"); panel.appendChild(dial);
-  const powerMeter = el("div", "jr-power", '<svg viewBox="0 0 24 32" aria-hidden="true"><path d="M14 1 3 18h8l-1 13L22 12h-9Z"/></svg><div class="jr-leds">' + [0,1,2,3,4].map(i => `<i style="--segment:${i};height:${12+i*4}px"></i>`).join("") + '</div>');
-  powerMeter.setAttribute("aria-hidden", "true"); panel.appendChild(powerMeter);
   const band = el("div", "jr-band"); panel.appendChild(band);
   const btnRow = el("div", "jr-btns"); panel.appendChild(btnRow);
   const btns = [0, 1, 2].map(() => { const b = el("button", "jr-btn"); btnRow.appendChild(b); return b; });
@@ -3079,7 +3186,7 @@ R.race = async (ctx, s, f) => {
     bar.setAttribute("aria-valuenow", String(completed));
   };
   setProg(0);
-  panel.style.visibility = "hidden";
+  panel.style.visibility = "hidden"; panel.classList.add("q-intro");
 
   /* 3-2-1-GO! */
   const cd = el("div", "jt-count"); world.appendChild(cd);
@@ -3096,6 +3203,7 @@ R.race = async (ctx, s, f) => {
   else await f.wait(700);
   cd.remove(); voLock(false);
   panel.style.visibility = "";
+  if(!QUICK && VO_DUR[RACE_HOWTO.id]){ voLock(true); await f.say(RACE_HOWTO); voLock(false); }   // plays once recorded (no robot voice before that)
   world.dataset.raceState = "racing";
 
   const qs = QUICK ? [] : RACE_QS.slice().sort(() => Math.random() - .5), total = qs.length;   // ?win = QA: skip straight to the finish
@@ -3103,17 +3211,20 @@ R.race = async (ctx, s, f) => {
   let streak = 0;
   for(let qi = 0; qi < total; qi++){
     const q = qs[qi];
+    if(!panel.classList.contains("q-intro")){ panel.classList.add("q-intro"); await f.wait(420); }   // the old options leave, the band drops to the middle
     band.innerHTML = "";
     const eq = Equation(band, q.a, q.op, q.b);
     const vals = q.opts.slice().sort(() => Math.random() - .5);
     btns.forEach((b, i) => { b.textContent = vals[i]; b.dataset.v = vals[i]; b.className = "jr-btn"; b.onclick = null; });
     setSpeed(4.2);
     f.replay = q.vo;                       // idle / speaker repeats THIS question, not the pick line
-    voLock(true); await f.say(q.vo); voLock(false);
+    voLock(true); await f.say(q.vo);
+    panel.classList.remove("q-intro"); await f.wait(900);           // sentence slides up, then the options pop in one by one
+    voLock(false);
     let wrong = 0;
     thinking = true;
     while(true){
-      armNudge(wrong >= 2 ? btns.find(o => +o.dataset.v === q.ans) : eq.box, NUDGE_MS.game);   // after the answer is shown, the right button pulses
+      armNudge(wrong >= 2 ? btns.find(o => +o.dataset.v === q.ans) : eq.box, NUDGE_MS.game, { hand: wrong >= 2 });   // after the answer is shown, the right button pulses
       const btn = await f.until(done => btns.forEach(o => o.onclick = () => { if(!document.body.classList.contains("vo-lock")) done(o); }));
       disarmNudge();
       if(+btn.dataset.v === q.ans){
@@ -3195,7 +3306,7 @@ R.race = async (ctx, s, f) => {
   // Use the original illustrated Swifty and selected jet-ski artwork.
   world.dataset.finishRenderer = finishSprites.canvas.dataset.renderer;
   victory.appendChild(meJ.el);
-  meJ.el.querySelector(".jr-tag").remove();
+  { const mk = meJ.el.querySelector(".jt-me-mark"); if(mk) mk.remove(); }
   meJ.img.style.transform = "";
   const hero = finishSprites.canvas;
   victory.appendChild(hero);
@@ -3334,7 +3445,7 @@ $("audioChip").onclick = replay;
 async function phaseGate(phase){
   const line = PHASE_GATE[phase]; if(!line) return;
   const g = $("phaseGate"), t = $("phaseGateTitle"), img = $("phaseGateImg");
-  img.src = "assets/UI/peeking_talk_up.webp?r=" + Date.now();
+  imgSet(img, "assets/UI/peeking_talk_up.webp", true);
   const cap = PHASE_GATE_CAP[phase] || { text:line.text, at:0 };
   const write = () => { t.textContent = cap.text; t.classList.remove("pg-pop"); void t.offsetWidth; t.classList.add("pg-pop"); };
   let capTimer = null;
@@ -3395,7 +3506,7 @@ function showEnd(){
   // Swifty moves only while the VO plays. Before it she holds the first frame of "shabaash" (the clip that starts the line);
   // after it the last "talk" clip simply plays out and stays on its final frame (the webp plays once), so no pose jumps.
   let talking = false, talkLoop = null;
-  const sw = name => { if(f.dead || !m) return; m.removeAttribute("src"); void m.offsetWidth; m.src = "assets/Images/last_swifty_" + name + ".webp?n=" + Date.now(); };
+  const sw = name => { if(f.dead || !m) return; m.removeAttribute("src"); void m.offsetWidth; imgSet(m, "assets/Images/last_swifty_" + name + ".webp", true); };
   const still = name => {
     if(f.dead || !m) return;
     const img = new Image();
@@ -3404,7 +3515,7 @@ function showEnd(){
       try{ const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
         c.getContext("2d").drawImage(img, 0, 0); m.src = c.toDataURL("image/png"); }catch(e){ m.src = img.src; }
     };
-    img.src = "assets/Images/last_swifty_" + name + ".webp?still=" + Date.now();
+    imgSet(img, "assets/Images/last_swifty_" + name + ".webp", true);
   };
   still("shabaash"); confettiCannon();
   let spoke = false;
@@ -3414,7 +3525,9 @@ function showEnd(){
     f.later(1440, () => { if(!talking) return; sw("talk"); talkLoop = setInterval(() => { if(talking && !f.dead) sw("talk"); else clearInterval(talkLoop); }, 2160); });
     say(VO_END).then(() => { talking = false; clearInterval(talkLoop); if(f.dead) return; $("endBtn").classList.add("show"); });
   };
-  try{ const j = new Audio(AssetLoader.url("assets/SFX/sfx_celebrate" + audioExt("sfx_celebrate"))); j.volume = .7; j.onended = speak; j.onerror = speak; j.play().catch(speak); }catch(e){ speak(); }
+  try{ const cf = "assets/SFX/sfx_celebrate" + audioExt("sfx_celebrate"), j = new Audio(AssetLoader.url(cf)); j.volume = .7; j.onended = speak;
+       j.onerror = () => { if(j.src.indexOf("blob:") === 0){ j.src = cf; j.play().catch(speak); } else speak(); };   // blob failed: once more from the file
+       j.play().catch(speak); }catch(e){ speak(); }
   f.later(1800, speak);
   f.later(8000, () => $("endBtn").classList.add("show"));
 }
@@ -3448,7 +3561,12 @@ function buildLanding(){
   hero.parentElement.prepend(scene);
 }
 let landingSpoken = false, landingSpeaking = false, landGestured = false, landGen = 0;
-const showPlay = () => { const b = $("sgBtn"); if(!b.classList.contains("sg-waiting")) return; b.classList.remove("sg-waiting"); b.classList.add("sg-appear"); };
+// Play pops in only once Swifty has finished AND every file is downloaded; until then the loading bar holds its spot.
+// sgBtn.onclick ignores taps while it is still "sg-waiting", so a keyboard / programmatic click waits too.
+const showPlay = () => { const b = $("sgBtn"); if(!b.classList.contains("sg-waiting")) return;
+  if(!AssetLoader.isDone()){ $("sgLoad").classList.add("show"); AssetLoader.ready().then(showPlay); return; }
+  $("sgLoad").classList.remove("show"); b.classList.remove("sg-waiting"); b.classList.add("sg-appear"); };
+AssetLoader.onProgress(p => { const f = $("sgLoadFill"); f.style.width = (p * 100).toFixed(1) + "%"; f.parentElement.setAttribute("aria-valuenow", Math.round(p * 100)); });
 function speakLanding(){
   if(landingSpeaking || $("startGate").classList.contains("hidden")) return Promise.resolve();
   landingSpeaking = true; VO_LANDING.heard = false;
@@ -3492,6 +3610,7 @@ function lessonAssetUrls(){
   SFX_ALL.forEach(n => out.add("assets/SFX/" + n + audioExt(n)));
   JR.forEach(j => ["side", "top", "rear"].forEach(v => out.add("assets/jet/" + v + "_" + j.c + ".webp")));
   JR.forEach(j => out.add("assets/jet/swifty_turn_" + j.c + "_v2.webp"));
+  out.add("assets/UI/sw_head_hint_anim.webp");                // setMood("hint") builds this name at run time
   return [...out];
 }
 (async function boot(){
