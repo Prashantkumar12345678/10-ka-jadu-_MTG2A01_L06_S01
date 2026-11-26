@@ -91,7 +91,7 @@ var SFX_ALL = ["sfx_burst", "sfx_celebrate", "sfx_correct", "sfx_next", "sfx_pla
    - queue: the landing's own files first, then smallest-first, 5 at a time
    - failure never blocks: a failed / refused (file://) / stalled (15 s without bytes) / over-long (90 s) transfer
      counts as done and that file simply loads from its normal path when it is used */
-var ASSET_BYTES = {"assets/VO/vo_race_howto.m4a":24170,"assets/Images/last_swifty_happy.webp":723280,"assets/Images/last_swifty_shabaash.webp":686388,"assets/Images/last_swifty_talk.webp":764050,"assets/Images/race_dock.webp":82704,"assets/Images/race_dock_minimal_v2.webp":38926,"assets/Images/race_ocean.webp":58804,"assets/Images/race_title_3d_v3.webp":127468,"assets/Images/race_water_tile.webp":51082,"assets/Images/title_10ka_jadu.webp":65422,"assets/SFX/sfx_burst.m4a":8609,"assets/SFX/sfx_celebrate.m4a":8653,"assets/SFX/sfx_correct.m4a":7403,"assets/SFX/sfx_next.wav":3278,"assets/SFX/sfx_play.m4a":5580,"assets/SFX/sfx_seat.m4a":5286,"assets/SFX/sfx_tap.wav":3824,"assets/SFX/sfx_whoosh.m4a":6383,"assets/SFX/sfx_wrong.m4a":6876,"assets/UI/bgdeco_spark.svg":219,"assets/UI/bgdeco_star.svg":390,"assets/UI/bgdeco_star_o.svg":447,"assets/UI/end_screen.webp":13198,"assets/UI/keypad_reference.webp":26898,"assets/UI/loader.webp":145124,"assets/UI/new_landing_swiftee_anim.webp":923562,"assets/UI/nudge_hand_new.svg":6860,"assets/UI/peeking_talk_up.webp":1235976,"assets/UI/race_speed_dial.svg":952,"assets/UI/start_card.webp":1024,"assets/UI/start_mascot.webp":9896,"assets/UI/startnew_bg_plain.webp":7920,"assets/UI/sw_anim_rest.webp":5604,"assets/UI/sw_explain_still.webp":18550,"assets/UI/sw_head_celebrate_anim.webp":390546,"assets/UI/sw_head_hint_anim.webp":435706,"assets/UI/sw_head_talking.webp":21900,"assets/UI/sw_head_tryagain_anim.webp":429222,"assets/VO/vo_end.m4a":17637,"assets/VO/vo_g1_1.m4a":28125,"assets/VO/vo_g1_2.m4a":17818,"assets/VO/vo_g1_3.m4a":35913,"assets/VO/vo_g1_4.m4a":19996,"assets/VO/vo_g1_5.m4a":26688,"assets/VO/vo_g1_6.m4a":19405,"assets/VO/vo_g1_7.m4a":34673,"assets/VO/vo_g2_1.m4a":26744,"assets/VO/vo_g2_2.m4a":26501,"assets/VO/vo_g2_3.m4a":24095,"assets/VO/vo_g2_4.m4a":21317,"assets/VO/vo_g2_5.m4a":35403,"assets/VO/vo_g2_6.m4a":12763,"assets/VO/vo_g2_7.m4a":20485,"assets/VO/vo_gate_game.m4a":14822,"assets/VO/vo_gate_guided.m4a":14350,"assets/VO/vo_gate_practice.m4a":16463,"assets/VO/vo_gate_tutorial.m4a":26682,"assets/VO/vo_landing.m4a":66951,"assets/VO/vo_p1_h2.m4a":33979,"assets/VO/vo_p1_h3.m4a":15193,"assets/VO/vo_p1_ok.m4a":24201,"assets/VO/vo_p1_q.m4a":37658,"assets/VO/vo_p1_q1.m4a":19738,"assets/VO/vo_p2_h2.m4a":23937,"assets/VO/vo_p2_h3.m4a":14810,"assets/VO/vo_p2_ok.m4a":21527,"assets/VO/vo_p2_q.m4a":15674,"assets/VO/vo_p3_h2.m4a":25781,"assets/VO/vo_p3_h3.m4a":17252,"assets/VO/vo_p3_ok.m4a":23424,"assets/VO/vo_p3_q.m4a":26654,"assets/VO/vo_p4_h2.m4a":20515,"assets/VO/vo_p4_h3.m4a":18050,"assets/VO/vo_p4_ok.m4a":23687,"assets/VO/vo_p4_q.m4a":28056,"assets/VO/vo_race_a1.m4a":14725,"assets/VO/vo_race_a2.m4a":15035,"assets/VO/vo_race_a3.m4a":15001,"assets/VO/vo_race_a4.m4a":14097,"assets/VO/vo_race_a5.m4a":14617,"assets/VO/vo_race_a6.m4a":14106,"assets/VO/vo_race_a7.m4a":14840,"assets/VO/vo_race_hint_add.m4a":20153,"assets/VO/vo_race_hint_sub.m4a":19468,"assets/VO/vo_race_intro.m4a":13896,"assets/VO/vo_race_intro1.m4a":12467,"assets/VO/vo_race_ok1.m4a":9476,"assets/VO/vo_race_ok2.m4a":10842,"assets/VO/vo_race_q1.m4a":15766,"assets/VO/vo_race_q2.m4a":16537,"assets/VO/vo_race_q3.m4a":15375,"assets/VO/vo_race_q4.m4a":16745,"assets/VO/vo_race_q5.m4a":15537,"assets/VO/vo_race_q6.m4a":15360,"assets/VO/vo_race_q7.m4a":15401,"assets/VO/vo_race_ready.m4a":8825,"assets/VO/vo_race_start.m4a":12782,"assets/VO/vo_race_win.m4a":20217,"assets/VO/vo_retry.m4a":10499,"assets/VO/vo_shabash.m4a":11664,"assets/VO/vo_t1_1.m4a":28044,"assets/VO/vo_t1_2.m4a":28075,"assets/VO/vo_t1_3.m4a":47646,"assets/VO/vo_t1_4.m4a":19304,"assets/VO/vo_t1_5.m4a":20606,"assets/VO/vo_t1_6.m4a":21592,"assets/VO/vo_t1_7.m4a":29697,"assets/VO/vo_t2_1.m4a":28143,"assets/VO/vo_t2_2.m4a":29724,"assets/VO/vo_t2_3.m4a":23437,"assets/VO/vo_t2_4.m4a":23691,"assets/VO/vo_t2_5.m4a":34992,"assets/VO/vo_t2_6.m4a":11798,"assets/VO/vo_t2_7.m4a":21385,"assets/fonts/Baloo2-700.woff2":86108,"assets/fonts/Baloo2-800.woff2":74512,"assets/jet/rear_blue.webp":14782,"assets/jet/rear_green.webp":14692,"assets/jet/rear_red.webp":13972,"assets/jet/rear_yellow.webp":15024,"assets/jet/side_blue.webp":19476,"assets/jet/side_green.webp":18708,"assets/jet/side_red.webp":21190,"assets/jet/side_yellow.webp":20904,"assets/jet/swifty_mounted_v3.webp":207674,"assets/jet/top_blue.webp":13766,"assets/jet/top_green.webp":14174,"assets/jet/top_red.webp":13876,"assets/jet/top_riders_v1.webp":117594,"assets/jet/top_yellow.webp":15486,"assets/scenes/bg_classroom_v2.webp":50400,"assets/scenes/bg_terrace.webp":9052,"assets/swiftpal_buttons/btn-finish.svg":1316,"assets/swiftpal_buttons/btn-next-disabled.svg":673,"assets/swiftpal_buttons/btn-next.svg":1271,"assets/swiftpal_buttons/btn-play-round.svg":2645,"assets/swiftpal_buttons/btn-race-go.svg":1090,"assets/swiftpal_buttons/btn-race-start-v2.svg":1510};
+var ASSET_BYTES = {"assets/VO/vo_race_howto.m4a":24170,"assets/Images/last_swifty_happy.webp":723280,"assets/Images/last_swifty_shabaash.webp":686388,"assets/Images/last_swifty_talk.webp":764050,"assets/Images/race_dock.webp":82704,"assets/Images/race_dock_minimal_v2.webp":38926,"assets/Images/race_ocean.webp":58804,"assets/Images/race_title_3d_v3.webp":127468,"assets/Images/race_water_tile.webp":51082,"assets/Images/title_10ka_jadu.webp":65422,"assets/SFX/sfx_burst.m4a":8609,"assets/SFX/sfx_celebrate.m4a":8653,"assets/SFX/sfx_correct.m4a":7403,"assets/SFX/sfx_next.wav":3278,"assets/SFX/sfx_play.m4a":5580,"assets/SFX/sfx_seat.m4a":5286,"assets/SFX/sfx_tap.wav":3824,"assets/SFX/sfx_whoosh.m4a":6383,"assets/SFX/sfx_wrong.m4a":6876,"assets/UI/bgdeco_spark.svg":219,"assets/UI/bgdeco_star.svg":390,"assets/UI/bgdeco_star_o.svg":447,"assets/UI/end_screen.webp":13198,"assets/UI/keypad_reference.webp":26898,"assets/UI/loader.webp":145124,"assets/UI/new_landing_swiftee_anim.webp":923562,"assets/UI/nudge_hand_new.svg":6860,"assets/UI/peeking_talk_up.webp":1235976,"assets/UI/race_speed_dial.svg":952,"assets/UI/start_card.webp":1024,"assets/UI/start_mascot.webp":9896,"assets/UI/startnew_bg_plain.webp":7920,"assets/UI/sw_anim_rest.webp":5604,"assets/UI/sw_explain_still.webp":18550,"assets/UI/sw_head_celebrate_anim.webp":390546,"assets/UI/sw_head_hint_anim.webp":435706,"assets/UI/sw_head_talking.webp":21900,"assets/UI/sw_head_tryagain_anim.webp":429222,"assets/VO/vo_end.m4a":17637,"assets/VO/vo_g1_1.m4a":28125,"assets/VO/vo_g1_2.m4a":17818,"assets/VO/vo_g1_3.m4a":35913,"assets/VO/vo_g1_4.m4a":19996,"assets/VO/vo_g1_5.m4a":26688,"assets/VO/vo_g1_6.m4a":19405,"assets/VO/vo_g1_7.m4a":34673,"assets/VO/vo_g2_1.m4a":26744,"assets/VO/vo_g2_2.m4a":26501,"assets/VO/vo_g2_3.m4a":24095,"assets/VO/vo_g2_4.m4a":21317,"assets/VO/vo_g2_5.m4a":35403,"assets/VO/vo_g2_6.m4a":12763,"assets/VO/vo_g2_7.m4a":20485,"assets/VO/vo_gate_game.m4a":14822,"assets/VO/vo_gate_guided.m4a":14350,"assets/VO/vo_gate_practice.m4a":16463,"assets/VO/vo_gate_tutorial.m4a":26682,"assets/VO/vo_landing.m4a":66951,"assets/VO/vo_p1_h2.m4a":33979,"assets/VO/vo_p1_h3.m4a":15193,"assets/VO/vo_p1_ok.m4a":24201,"assets/VO/vo_p1_q.m4a":37658,"assets/VO/vo_p1_q1.m4a":19738,"assets/VO/vo_p2_h2.m4a":23937,"assets/VO/vo_p2_h3.m4a":14810,"assets/VO/vo_p2_ok.m4a":21527,"assets/VO/vo_p2_q.m4a":15674,"assets/VO/vo_p3_h2.m4a":25781,"assets/VO/vo_p3_h3.m4a":17252,"assets/VO/vo_p3_ok.m4a":23424,"assets/VO/vo_p3_q.m4a":26654,"assets/VO/vo_p4_h2.m4a":20515,"assets/VO/vo_p4_h3.m4a":18050,"assets/VO/vo_p4_ok.m4a":23687,"assets/VO/vo_p4_q.m4a":28056,"assets/VO/vo_race_a1.m4a":14725,"assets/VO/vo_race_a2.m4a":15035,"assets/VO/vo_race_a3.m4a":15001,"assets/VO/vo_race_a4.m4a":14097,"assets/VO/vo_race_a5.m4a":14617,"assets/VO/vo_race_a6.m4a":14106,"assets/VO/vo_race_a7.m4a":14840,"assets/VO/vo_race_hint_add.m4a":20153,"assets/VO/vo_race_hint_sub.m4a":19468,"assets/VO/vo_race_intro.m4a":13896,"assets/VO/vo_race_intro1.m4a":12467,"assets/VO/vo_race_ok1.m4a":9476,"assets/VO/vo_race_ok2.m4a":10842,"assets/VO/vo_race_q1.m4a":15766,"assets/VO/vo_race_q2.m4a":16537,"assets/VO/vo_race_q3.m4a":15375,"assets/VO/vo_race_q4.m4a":16745,"assets/VO/vo_race_q5.m4a":15537,"assets/VO/vo_race_q6.m4a":15360,"assets/VO/vo_race_q7.m4a":15401,"assets/VO/vo_race_ready.m4a":8825,"assets/VO/vo_race_start.m4a":12782,"assets/VO/vo_race_win.m4a":15530,"assets/VO/vo_retry.m4a":10499,"assets/VO/vo_shabash.m4a":11664,"assets/VO/vo_t1_1.m4a":28044,"assets/VO/vo_t1_2.m4a":28075,"assets/VO/vo_t1_3.m4a":47646,"assets/VO/vo_t1_4.m4a":19304,"assets/VO/vo_t1_5.m4a":20606,"assets/VO/vo_t1_6.m4a":21592,"assets/VO/vo_t1_7.m4a":29697,"assets/VO/vo_t2_1.m4a":28143,"assets/VO/vo_t2_2.m4a":29724,"assets/VO/vo_t2_3.m4a":23437,"assets/VO/vo_t2_4.m4a":23691,"assets/VO/vo_t2_5.m4a":34992,"assets/VO/vo_t2_6.m4a":11798,"assets/VO/vo_t2_7.m4a":21385,"assets/fonts/Baloo2-700.woff2":86108,"assets/fonts/Baloo2-800.woff2":74512,"assets/jet/rear_blue.webp":14782,"assets/jet/rear_green.webp":14692,"assets/jet/rear_red.webp":13972,"assets/jet/rear_yellow.webp":15024,"assets/jet/side_blue.webp":19476,"assets/jet/side_green.webp":18708,"assets/jet/side_red.webp":21190,"assets/jet/side_yellow.webp":20904,"assets/jet/swifty_mounted_v3.webp":207674,"assets/jet/top_blue.webp":13766,"assets/jet/top_green.webp":14174,"assets/jet/top_red.webp":13876,"assets/jet/top_riders_v1.webp":117594,"assets/jet/top_yellow.webp":15486,"assets/scenes/bg_classroom_v2.webp":50400,"assets/scenes/bg_terrace.webp":9052,"assets/swiftpal_buttons/btn-finish.svg":1316,"assets/swiftpal_buttons/btn-next-disabled.svg":673,"assets/swiftpal_buttons/btn-next.svg":1271,"assets/swiftpal_buttons/btn-play-round.svg":2645,"assets/swiftpal_buttons/btn-race-go.svg":1090,"assets/swiftpal_buttons/btn-race-start-v2.svg":1510};
 var AssetLoader = (function () {
   var blobs = {}, raw = {}, started = false, done = false, total = 0, got = 0, shown = 0, subs = [], waiters = [];
   var STALL_MS = 15000, MAX_MS = 90000, LANES = 5;
@@ -355,6 +355,7 @@ body.is-start .sg-vo{animation:sgVoIn .34s ease-out .78s backwards;}
 .sg-btn{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);z-index:4;width:140px;height:140px;padding:0;border:0;border-radius:50%;cursor:pointer;
   background:transparent url("assets/swiftpal_buttons/btn-play-round.svg") center/140px 140px no-repeat;animation:sgBtnPulse 1.4s ease-in-out infinite;}
 .sg-btn.sg-waiting{visibility:hidden;opacity:0;animation:none;pointer-events:none;}
+.sg-btn.sg-disabled{pointer-events:none;animation:none !important;filter:grayscale(1) brightness(1.15);opacity:.55;}   /* landing line being repeated */
 /* loading bar in the Play button's spot: only seen when Swifty has finished the landing line and files are still downloading */
 .sg-load{display:none;position:absolute;left:50%;bottom:88px;transform:translateX(-50%);z-index:4;width:240px;height:22px;border-radius:99px;background:#fff;border:3px solid #fff;box-shadow:0 4px 0 #0B3D8C,0 8px 14px rgba(0,47,118,.22);overflow:hidden;}
 .sg-load.show{display:block;animation:sgLoadIn .3s ease-out both;}
@@ -1030,6 +1031,11 @@ html.no-anim *,html.no-anim *::before,html.no-anim *::after{animation:none !impo
 .fx-layer .fx-confetti .f{width:calc(var(--w) * var(--z) * var(--scale, 1) * var(--fx-size, 1));
   height:calc(var(--h) * var(--z) * var(--scale, 1) * var(--fx-size, 1));}
 
+/* Review 26-Nov — T1/T2: the answer pulses in its box before it turns green */
+body .stage .eq .eq-box.plain{background:#fff !important;border-color:rgb(30,139,240) !important;color:rgb(1,47,118) !important;box-shadow:0 7px 0 rgb(21,105,201) !important;animation:none !important;transition:none !important;}   /* the answer box's own look (bottom edge kept), with the number in navy */
+body .stage .eq .eq-box.plain.say{border-color:#FFB800 !important;box-shadow:0 7px 0 #E09A00 !important;}   /* still lights when "13" is said */
+body .stage .eq .eq-box.landed{animation:ansPulse .5s ease-in-out 2 !important;transition:none !important;}   /* green at once, no fade from the old colour */
+@keyframes ansPulse{0%,100%{scale:1;}50%{scale:1.18;}}
 /* Review 26-Nov — race win: Swifty stops in the middle of the screen and a big "आप जीत गए!" pops in above her */
 .jr-win-banner{position:absolute;left:50%;top:118px;z-index:60;white-space:nowrap;pointer-events:none;opacity:0;transform:translateX(-50%) scale(.2);
   font-family:var(--font-hi);font-weight:800;font-size:84px;line-height:1.15;color:#FFD44C;-webkit-text-stroke:6px #fff;paint-order:stroke fill;
@@ -1037,7 +1043,8 @@ html.no-anim *,html.no-anim *::before,html.no-anim *::after{animation:none !impo
 .jr-win-banner.show{animation:winBanner .75s cubic-bezier(.3,1.6,.5,1) forwards;}
 @keyframes winBanner{0%{opacity:0;transform:translateX(-50%) scale(.2) rotate(-8deg);}60%{opacity:1;transform:translateX(-50%) scale(1.12) rotate(3deg);}100%{opacity:1;transform:translateX(-50%) scale(1) rotate(0);}}
 /* Review 25-Nov — race: no clock / battery (panel padding back to normal); Swifty's boat always marked; question first in the middle */
-.stage.race-mode .jr-panel{padding:15px 40px 22px;}
+.stage.race-mode .jr-panel{padding:15px 40px 22px;transition:transform .7s cubic-bezier(.25,.8,.3,1);}
+.stage.race-mode .jr-panel.below{transform:translateX(-50%) translateY(calc(100% + 40px));}   /* review 26-Nov: hidden below until the 1st question is spoken */
 .stage.race-mode .jr-band{transition:transform .5s cubic-bezier(.3,.7,.3,1);}
 .stage.race-mode .jr-panel.q-intro .jr-band{transform:translateY(44px);}
 .stage.race-mode .jr-btn{transition:transform .12s,filter .15s,opacity .3s,scale .4s cubic-bezier(.34,1.56,.64,1);}
@@ -1901,7 +1908,7 @@ function engineDown(){
    spoken by the device's Hindi text-to-speech, so the game is fully voiced before recording. */
 const VO_EXT = "m4a";
 /* measured length (s) of every VO file — visual cues are timed against it */
-const VO_DUR = {"vo_race_howto":4.72,"vo_race_intro1":1.88,"vo_p1_q1":3.6,"vo_shabash":1.68,"vo_race_ready":1.12,"vo_race_start":1.84,"vo_gate_tutorial":5.24,"vo_gate_guided":2.16,"vo_gate_practice":2.68,"vo_gate_game":2.36,"vo_landing":15.48,"vo_retry":1.52,"vo_t1_1":5.6,"vo_t1_2":5.84,"vo_t1_3":10.36,"vo_t1_4":3.48,"vo_t1_5":3.68,"vo_t1_6":4.04,"vo_t1_7":6.0,"vo_t2_1":5.48,"vo_t2_2":6.16,"vo_t2_3":4.44,"vo_t2_4":4.48,"vo_t2_5":7.2,"vo_t2_6":1.68,"vo_t2_7":4.0,"vo_g1_1":5.68,"vo_g1_2":3.04,"vo_g1_3":7.6,"vo_g1_4":3.64,"vo_g1_5":5.16,"vo_g1_6":3.52,"vo_g1_7":7.16,"vo_g2_1":5.24,"vo_g2_2":5.24,"vo_g2_3":4.56,"vo_g2_4":4.08,"vo_g2_5":7.44,"vo_g2_6":1.92,"vo_g2_7":3.64,"vo_p1_q":8.0,"vo_p1_ok":4.76,"vo_p1_h2":7.12,"vo_p1_h3":2.48,"vo_p2_q":2.72,"vo_p2_ok":4.12,"vo_p2_h2":4.64,"vo_p2_h3":2.44,"vo_p3_q":5.24,"vo_p3_ok":4.44,"vo_p3_h2":5.0,"vo_p3_h3":3.0,"vo_p4_q":5.48,"vo_p4_ok":4.6,"vo_p4_h2":3.76,"vo_p4_h3":3.2,"vo_race_intro":2.2,"vo_race_win":3.6,"vo_end":3.08,"vo_race_hint_add":3.52,"vo_race_hint_sub":3.48,"vo_race_ok1":1.08,"vo_race_ok2":1.52,"vo_race_q1":2.52,"vo_race_a1":2.36,"vo_race_q2":2.8,"vo_race_a2":2.4,"vo_race_q3":2.4,"vo_race_a3":2.48,"vo_race_q4":2.72,"vo_race_a4":2.16,"vo_race_q5":2.56,"vo_race_a5":2.28,"vo_race_q6":2.48,"vo_race_a6":2.24,"vo_race_q7":2.4,"vo_race_a7":2.48};
+const VO_DUR = {"vo_race_howto":4.72,"vo_race_intro1":1.88,"vo_p1_q1":3.6,"vo_shabash":1.68,"vo_race_ready":1.12,"vo_race_start":1.84,"vo_gate_tutorial":5.24,"vo_gate_guided":2.16,"vo_gate_practice":2.68,"vo_gate_game":2.36,"vo_landing":15.48,"vo_retry":1.52,"vo_t1_1":5.6,"vo_t1_2":5.84,"vo_t1_3":10.36,"vo_t1_4":3.48,"vo_t1_5":3.68,"vo_t1_6":4.04,"vo_t1_7":6.0,"vo_t2_1":5.48,"vo_t2_2":6.16,"vo_t2_3":4.44,"vo_t2_4":4.48,"vo_t2_5":7.2,"vo_t2_6":1.68,"vo_t2_7":4.0,"vo_g1_1":5.68,"vo_g1_2":3.04,"vo_g1_3":7.6,"vo_g1_4":3.64,"vo_g1_5":5.16,"vo_g1_6":3.52,"vo_g1_7":7.16,"vo_g2_1":5.24,"vo_g2_2":5.24,"vo_g2_3":4.56,"vo_g2_4":4.08,"vo_g2_5":7.44,"vo_g2_6":1.92,"vo_g2_7":3.64,"vo_p1_q":8.0,"vo_p1_ok":4.76,"vo_p1_h2":7.12,"vo_p1_h3":2.48,"vo_p2_q":2.72,"vo_p2_ok":4.12,"vo_p2_h2":4.64,"vo_p2_h3":2.44,"vo_p3_q":5.24,"vo_p3_ok":4.44,"vo_p3_h2":5.0,"vo_p3_h3":3.0,"vo_p4_q":5.48,"vo_p4_ok":4.6,"vo_p4_h2":3.76,"vo_p4_h3":3.2,"vo_race_intro":2.2,"vo_race_win":2.65,"vo_end":3.08,"vo_race_hint_add":3.52,"vo_race_hint_sub":3.48,"vo_race_ok1":1.08,"vo_race_ok2":1.52,"vo_race_q1":2.52,"vo_race_a1":2.36,"vo_race_q2":2.8,"vo_race_a2":2.4,"vo_race_q3":2.4,"vo_race_a3":2.48,"vo_race_q4":2.72,"vo_race_a4":2.16,"vo_race_q5":2.56,"vo_race_a5":2.28,"vo_race_q6":2.48,"vo_race_a6":2.24,"vo_race_q7":2.4,"vo_race_a7":2.48};
 const VO_SCRIPT = {};             // id -> text, filled as lines are declared (exported to vo_script.csv)
 function V(id, text){ VO_SCRIPT[id] = text; return { id, text }; }
 let hiVoice = null;
@@ -2070,17 +2077,22 @@ async function answerUp(f, tag, answerBox, value, host){
 /* the hand presses a ball, then travels WITH it to where it ends up (tutorial demos).
    `move()` starts the ball's own move; `to()` returns the element / stage point the ball lands on. */
 async function handCarry(f, ball, move, to){
-  const h = $("nudgeHand");
+  // review 26-Nov: the hand only TAPS the ball — it does not drag it; the ball then moves by itself
   handAt(ball.el, { still:true });
   await f.wait(750);                                   // the hand flies to the ball
-  tapHand(); await f.wait(350);                         // presses it
-  h.style.transition = "left 1.5s cubic-bezier(.33,0,.2,1),top 1.5s cubic-bezier(.33,0,.2,1)";   // same curve as the ball
+  tapHand(); await f.wait(350);                         // taps it
+  hideHand();
   move();
-  const t = to();
-  if(t && t.nodeType) handAt(t, { still:true });
-  else if(t){ h.style.left = (t.x - 34) + "px"; h.style.top = (t.y - 6) + "px"; }
-  await f.wait(1600);
-  h.style.transition = "";
+  await f.wait(1600);                                  // the ball travels on its own
+}
+/* the answer lands in the box: it pulses, then turns green; the balls then go back to their own colour */
+async function answerLand(f, eq, v, board){
+  eq.set(v, "done landed");                            // already green (fill + border) while it pulses
+  await f.wait(1000);
+  eq.set(v, "done");
+  await f.wait(500);
+  if(board) board.all().forEach(c => c.el.classList.remove("good"));
+  eq.set(v, "plain");                                  // review 26-Nov: with the balls, the answer goes back to normal too (looks like the 8 and the 5)
 }
 /* stage point of a spot inside a board (board-local x, y) */
 function boardPoint(board, x, y){
@@ -2212,7 +2224,7 @@ class Board{
   hlTen(ms){ this.popFrame(); this.hlFrame(ms); }          // "10 बन गया" / the frame is named: tray + its balls pop
   hlFrame(ms){ this.frameEl.classList.remove("hl"); void this.frameEl.offsetWidth; this.frameEl.classList.add("hl"); this.hlList(this.undimmed(this.frame), ms); }
   /* highlight = the balls brighten and pulse gently where they are; they never move */
-  hlList(list, ms){ list.forEach(c => { c.el.classList.remove("hl"); void c.el.offsetWidth; c.el.classList.add("hl"); clearTimeout(c._hlT); c._hlT = setTimeout(() => c.el.classList.remove("hl"), ms || 2400); }); }
+  hlList(list, ms){ list.forEach(c => { c.el.classList.remove("hl"); void c.el.offsetWidth; c.el.classList.add("hl"); clearTimeout(c._hlT); c._hlT = setTimeout(() => c.el.classList.remove("hl"), ms || 1200); }); }   // review 26-Nov: highlights let go sooner (was 2.4 s)
   undimmed(list){ return list.filter(c => !c.dim); }
   cellEl(i){ return this.frameEl.children[i]; }
 
@@ -2427,7 +2439,7 @@ const SLIDES = [
       pick:V("vo_race_intro1","अपनी नाव चुनिए।"),   // new recording vo_race_intro1: Swifty asks the child to pick
       ready:V("vo_race_ready","तैयार?"),        // said as 3-2-1 starts
       go:V("vo_race_start","दौड़ शुरू!"),       // said the moment the count ends, then the race starts
-      win:V("vo_race_win","वाह! आपकी नाव सबसे पहले पहुँची!") } }
+      win:V("vo_race_win","वाह! आप जीत गए!") /* 26-Nov: "वाह!" (old take) + new "आप जीत गए!" */ } }
 ];
 /* "शाबाश!" on its own (cut from the start of vo_g1_5) - said with the confetti */
 const VO_SHABASH = V("vo_shabash", "शाबाश!");
@@ -2521,7 +2533,7 @@ R.demoAdd = async (ctx, s, f) => {
     await sumUp(f, sub.el, board.lblFrame, board.lblGroups[1], 10, a + b, eq.box,
       { lit:() => board.hlList(board.undimmed(board.frame)) },
       { el:mid.el, lit:() => board.hlList(three) }, () => board.allGood()); }
-  eq.set(a + b, "done"); sfx("sfx_correct", .6);
+  await answerLand(f, eq, a + b, board); sfx("sfx_correct", .6);   // review 26-Nov: 13 pulses, turns green, the balls go back to their colour
   await f.wait(T.beat * 2);
   // "तो यहाँ 8 जोड़ 5 बराबर 13। पहले 10 बनाया, फिर बाकी 3 जोड़े।" — each part of the equation lights with the voice
   await f.say(vo.s7, [...eq.partCues([[0, 1000, 1340], [1, 1340, 1680], [2, 1680, 2100], [3, 2100, 2650], [4, 2700, 3400]]), [.64, () => board.hlTen(1500)], [.83, () => board.hlList(board.groups[1])]]);
@@ -2549,7 +2561,7 @@ R.demoSub = async (ctx, s, f) => {
   hideHand(); board.labels(10 - rest, [""]);
   await f.say(vo.s6, [[0, () => board.undimmed(board.frame).forEach((c, i) => setTimeout(() => c.el.classList.add("good"), i * 120))]]);
   await answerUp(f, board.lblFrame, eq.box, n - m, sub.el);
-  eq.set(n - m, "done"); sfx("sfx_correct", .6);
+  await answerLand(f, eq, n - m, board); sfx("sfx_correct", .6);
   await f.say(vo.s7, eq.partCues([[0, 900, 1400], [1, 1400, 1800], [2, 1800, 2400], [3, 2550, 3100], [4, 3150, 3900]]));
   complete();
 };
@@ -3135,7 +3147,7 @@ R.race = async (ctx, s, f) => {
       let y = Math.max(YTOP, Math.min(YBOT, YMID - (j.p - packP) * SPREAD));
       if(finalPhase){                                               // review 26-Nov: the winner stops; the others race on and leave through the top
         if(j.exitY == null){ j.exitY = j._y != null ? j._y : y; j.exitV = j === meJ ? 0 : 185; }
-        if(j !== meJ) j.exitY -= j.exitV * dt;                       // the others cruise on, slowly, and leave through the top
+        if(j !== meJ) j.exitY += (700 - j.exitY) * Math.min(1, dt * 1.3);   // review 26-Nov: the others fall back and stop just behind the finish line
         else j.exitY += (284 - j.exitY) * Math.min(1, dt * 2.5);     // Swifty stays in her lane and glides to a stop at the screen's vertical centre
         y = Math.max(-480, j.exitY);
       }
@@ -3145,7 +3157,7 @@ R.race = async (ctx, s, f) => {
       const rate = (j.cruise + Math.max(0, j.v) * 14) * (j === meJ ? 1.4 : .9);
       j._acc = (j._acc || 0) + rate * dt * 5;
       if(!started) j._acc = 0;
-      if(finalPhase && j === meJ) j._acc = 0;                       // stopped: no more spray
+      if(finalPhase) j._acc = 0;                                    // everyone has stopped: no more spray
       while(j._acc >= 1){ j._acc -= 1; spray(j.x + weave, y + 170, j === meJ && meJ.el.classList.contains("turbo")); }
     });
     requestAnimationFrame(step);
@@ -3173,7 +3185,7 @@ R.race = async (ctx, s, f) => {
     bar.setAttribute("aria-valuenow", String(completed));
   };
   setProg(0);
-  panel.style.visibility = "hidden"; panel.classList.add("q-intro");
+  panel.style.visibility = "hidden"; panel.classList.add("q-intro", "below");
 
   /* 3-2-1-GO! */
   const cd = el("div", "jt-count"); world.appendChild(cd);
@@ -3205,7 +3217,7 @@ R.race = async (ctx, s, f) => {
     btns.forEach((b, i) => { b.textContent = vals[i]; b.dataset.v = vals[i]; b.className = "jr-btn"; b.onclick = null; });
     setSpeed(4.2);
     f.replay = q.vo;                       // idle / speaker repeats THIS question, not the pick line
-    voLock(true); await f.say(q.vo);
+    voLock(true); await f.say(q.vo, panel.classList.contains("below") ? [[0, () => panel.classList.remove("below")]] : []);   // 1st question: the panel rises from below as it is spoken
     panel.classList.remove("q-intro");
     qIdx = qi; qT0 = raceTime;                                       // the rivals' pace for this question starts now
     { const offs = RIVAL_OFFS.slice().sort(() => Math.random() - .5); rivals.forEach((r, i) => { r.courseOffset = offs[i]; }); }
@@ -3277,12 +3289,12 @@ R.race = async (ctx, s, f) => {
   const line = el("div", "jt-finish"); world.appendChild(line);
   finish = { el:line, y:20 };      // the line appears at Swifty's nose and, as the water slows, slides under her
   finalPhase = true; meJ.el.classList.remove("turbo"); setSpeed(2.2);
-  f.later(1300, () => { const wb = el("div", "jr-win-banner", "आप जीत गए!"); world.appendChild(wb); void wb.offsetWidth; wb.classList.add("show"); confettiCannon(); });   // as she comes to rest
   sfx("sfx_celebrate", .7); confettiCannon();
+  const showBanner = () => { const wb = el("div", "jr-win-banner", "आप जीत गए!"); world.appendChild(wb); void wb.offsetWidth; wb.classList.add("show"); confettiCannon(); };
+  await f.wait(1100);                                              // she is coming to rest
   voLock(true); f.replay = vo.win;
-  await f.say(vo.win);
-  // the last screen comes only once the others have left the screen (never more than 4 s extra)
-  await Promise.race([f.until(done => { const chk = () => rivals.every(r => r.exitY != null && r.exitY < -200) ? done() : f.later(100, chk); chk(); }), f.wait(4000)]);
+  await f.say(vo.win, [[.38, showBanner]]);                        // the banner pops on "आप जीत गए!" (1.0 s into the 2.65 s line)
+  await f.wait(800);                                               // a last look at the win
   voLock(false);
   alive = false; humOff();
   world.dataset.raceState = "complete";
@@ -3319,6 +3331,12 @@ function replay(){
   if(FLOW.replayCues) FLOW.say(FLOW.replay, FLOW.replayCues()); else say(FLOW.replay);
 }
 $("audioChip").onclick = replay;
+/* review 26-Nov: on T1 / T2 (the explained demos) the speaker plays the whole explanation again from the start */
+function tutReplay(){
+  const s = SLIDES[cur];
+  if(s && (s.type === "demoAdd" || s.type === "demoSub")){ if(!document.body.classList.contains("vo-spk")) go(cur); return; }
+  replay();
+}
 
 async function phaseGate(phase){
   const line = PHASE_GATE[phase]; if(!line) return;
@@ -3362,7 +3380,7 @@ async function go(i){
     const card = el("div", "tut-card");
     ctx.prompt = el("div", "tut-prompt"); ctx.content = el("div", "tut-content");
     const m = el("img", "tut-mascot"); m.src = "assets/UI/start_mascot.webp"; m.alt = "";
-    const chip = el("span", "tut-audio", chipSVG("tut")); chip.setAttribute("role", "button"); chip.onclick = replay;
+    const chip = el("span", "tut-audio", chipSVG("tut")); chip.setAttribute("role", "button"); chip.onclick = tutReplay;
     card.append(ctx.prompt, ctx.content, m, chip);
     $("slideHost").appendChild(card);
   } else {
@@ -3457,14 +3475,19 @@ function speakLanding(){
     else $("sgVo").classList.add("sg-vo-call");            // autoplay was blocked: the speaker pulses — any tap starts Swifty
   });
 }
-$("sgVo").onclick = e => { e.stopPropagation(); landGestured = true; if(!landingSpeaking) speakLanding(); };
+$("sgVo").onclick = e => { e.stopPropagation(); landGestured = true; if(landingSpeaking) return;
+  // review 26-Nov: while Swifty repeats the landing line, Play is disabled; it comes back when she has finished
+  const b = $("sgBtn"), wasReady = !b.classList.contains("sg-waiting");
+  if(wasReady) b.classList.add("sg-disabled");
+  speakLanding().then(() => b.classList.remove("sg-disabled"));
+};
 window.addEventListener("pointerdown", function once(){
   window.removeEventListener("pointerdown", once);
   landGestured = true; actx();
   if(!landingSpoken && !VO_LANDING.heard){ landGen++; stopVO(); landingSpeaking = false; speakLanding(); }
 });
 $("sgBtn").onclick = async () => {
-  const b = $("sgBtn"); if(b.classList.contains("sg-waiting")) return;
+  const b = $("sgBtn"); if(b.classList.contains("sg-waiting") || b.classList.contains("sg-disabled")) return;
   b.classList.add("sg-pressed"); sfx("sfx_play", .7); actx(); stopVO();
   $("startGate").classList.add("hidden");
   document.body.classList.remove("is-start");
@@ -3528,7 +3551,8 @@ function buildDevNav(){
   const lbl = el("span", "dev-nav-lbl");
   const leaveStart = () => { $("startGate").classList.add("hidden"); document.body.classList.remove("is-start"); document.body.classList.add("loaded"); const bl = $("bootLoader"); if(bl) bl.remove(); };
   const jump = i => { i = Math.max(0, Math.min(i, SLIDES.length - 1)); if(QS.has("win")){ location.href = location.pathname + "?dev&slide=" + i; return; } leaveStart(); curPhase = SLIDES[i].phase; go(i); sync(); };
-  const sync = () => { const i = Math.max(0, cur); if(document.activeElement !== sel) sel.value = document.body.classList.contains("is-end") ? "end" : QS.has("win") && document.body.classList.contains("race-page") ? "win" : i;
+  const sync = () => { const i = Math.max(0, cur);
+ if(document.activeElement !== sel) sel.value = document.body.classList.contains("is-end") ? "end" : QS.has("win") && document.body.classList.contains("race-page") ? "win" : i;
     lbl.textContent = document.body.classList.contains("is-end") ? "last screen" : QS.has("win") && document.body.classList.contains("race-page") ? "win · race finish" : document.body.classList.contains("is-start") ? "landing" : (i + 1) + "/" + SLIDES.length + " · " + SLIDES[i].id; };
   land.onclick = () => location.href = location.pathname + "?dev";
   first.onclick = () => jump(0); prev.onclick = () => jump(cur - 1); next.onclick = () => jump(cur + 1);
@@ -3539,6 +3563,11 @@ function buildDevNav(){
   setInterval(sync, 300); sync();
 }
 if(QS.has("dev") || QS.has("nav")) buildDevNav();
+/* review 26-Nov: a reload always starts the file from the beginning — once a ?slide / ?win / ?pick jump has been read,
+   the address goes back to plain ?dev (or no query at all) */
+if(["slide", "win", "pick", "gate", "tap"].some(k => QS.has(k))){
+  try{ history.replaceState(null, "", location.pathname + (QS.has("dev") ? "?dev" : QS.has("nav") ? "?nav" : "")); }catch(e){}
+}
 </script>
 </body>
 </html>
