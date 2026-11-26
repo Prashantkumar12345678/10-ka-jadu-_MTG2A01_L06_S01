@@ -2029,7 +2029,7 @@ function setMood(m){
 }
 
 /* ---------- nudge hand ---------- */
-const nudge = { target:null, ms:0, timer:null, show:null, hand:true };
+const nudge = { target:null, ms:0, timer:null, show:null, hand:true, pulse:null };
 function stagePoint(target){
   const st = $("stage").getBoundingClientRect(), s = st.width / STAGE_W, r = target.getBoundingClientRect();
   return { x:(r.left + r.width / 2 - st.left) / s, y:(r.top + r.height / 2 - st.top) / s };
@@ -2125,12 +2125,13 @@ function nudgeEl(){
 function showNudgeHand(){ if(!nudge.hand || document.body.classList.contains("vo-lock")) return; const e = nudgeEl(); if(e) handAt(e); }
 function armNudge(target, ms, opts){
   disarmNudge(); nudge.target = target; nudge.ms = ms; nudge.hand = !(opts && opts.hand === false);
+  nudge.pulse = (opts && opts.pulse) || null;               // several equally right targets (e.g. the 4 boats) all pulse together
   nudge.timer = setTimeout(idleCall, ms); nudge.show = setTimeout(showNudgeHand, 900);
 }
 function disarmNudge(){ clearTimeout(nudge.timer); clearTimeout(nudge.show); nudge.target = null; hideHand(); }
 function idleCall(){
   const t = nudge.target; if(!t || !t.isConnected) return;
-  const live = t.classList.contains("tf-ctr") ? [...document.querySelectorAll(".tf-ctr.live")] : [];
+  const live = nudge.pulse ? nudge.pulse.filter(e => e.isConnected) : t.classList.contains("tf-ctr") ? [...document.querySelectorAll(".tf-ctr.live")] : [];
   if(!(FLOW && FLOW.replayCues)) (live.length ? live : [t]).forEach(e => { e.classList.remove("idle-call"); void e.offsetWidth; e.classList.add("idle-call"); setTimeout(() => e.classList.remove("idle-call"), 2500); });
   replay(); showNudgeHand();
   const line = FLOW && FLOW.replay, len = line ? (VO_DUR[line.id] || 3) * 1000 : 0;
@@ -3009,7 +3010,7 @@ R.race = async (ctx, s, f) => {
       b.onclick = () => { if(me >= 0) return; done(i); };
       b.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); b.click(); } };
     });
-    armNudge(boats[0], NUDGE_MS.game, { hand:false });   // boat choice: any boat is right — no hand (review 25-Nov)
+    armNudge(boats[0], NUDGE_MS.game, { hand:false, pulse:boats });   // boat choice: any boat is right — no hand (review 25-Nov)
     if(QS.has("pick") || QUICK) done(+QS.get("pick") || 0);
   });
   disarmNudge();
