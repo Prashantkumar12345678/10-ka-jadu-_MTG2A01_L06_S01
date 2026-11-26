@@ -81,8 +81,7 @@
    sfx_next and sfx_tap stay WAV: at 0.1 s the m4a container header alone makes them bigger than the WAV. */
 var AUDIO_WAV = { sfx_next: 1, sfx_tap: 1 };
 function audioExt(id) { return AUDIO_WAV[id] ? ".wav" : ".m4a"; }
-var SFX_ALL = ["sfx_burst", "sfx_celebrate", "sfx_correct", "sfx_next", "sfx_play", "sfx_seat", "sfx_tap", "sfx_whoosh",
-               "sfx_win_applause", "sfx_win_trophy", "sfx_win_turn", "sfx_win_yay", "sfx_wrong"];
+var SFX_ALL = ["sfx_burst", "sfx_celebrate", "sfx_correct", "sfx_next", "sfx_play", "sfx_seat", "sfx_tap", "sfx_whoosh", "sfx_wrong"];
 /* ASSET PRELOADER. Every file the lesson plays or shows is downloaded once, up front, behind the title screen,
    and kept as an in-memory blob, so nothing waits on the network mid-lesson. url(src) hands back the blob: URL
    when the file is in, else the original path; fresh(src) hands back a NEW blob: URL each call (restarts an
@@ -92,7 +91,7 @@ var SFX_ALL = ["sfx_burst", "sfx_celebrate", "sfx_correct", "sfx_next", "sfx_pla
    - queue: the landing's own files first, then smallest-first, 5 at a time
    - failure never blocks: a failed / refused (file://) / stalled (15 s without bytes) / over-long (90 s) transfer
      counts as done and that file simply loads from its normal path when it is used */
-var ASSET_BYTES = {"assets/Images/last_swifty_happy.webp":723280,"assets/Images/last_swifty_shabaash.webp":686388,"assets/Images/last_swifty_talk.webp":764050,"assets/Images/race_dock.webp":82704,"assets/Images/race_dock_minimal_v2.webp":38926,"assets/Images/race_ocean.webp":58804,"assets/Images/race_title_3d_v3.webp":127468,"assets/Images/race_water_tile.webp":51082,"assets/Images/title_10ka_jadu.webp":65422,"assets/SFX/sfx_burst.m4a":8609,"assets/SFX/sfx_celebrate.m4a":8653,"assets/SFX/sfx_correct.m4a":7403,"assets/SFX/sfx_next.wav":3278,"assets/SFX/sfx_play.m4a":5580,"assets/SFX/sfx_seat.m4a":5286,"assets/SFX/sfx_tap.wav":3824,"assets/SFX/sfx_whoosh.m4a":6383,"assets/SFX/sfx_win_applause.m4a":21361,"assets/SFX/sfx_win_trophy.m4a":11252,"assets/SFX/sfx_win_turn.m4a":21469,"assets/SFX/sfx_win_yay.m4a":14532,"assets/SFX/sfx_wrong.m4a":6876,"assets/UI/bgdeco_spark.svg":219,"assets/UI/bgdeco_star.svg":390,"assets/UI/bgdeco_star_o.svg":447,"assets/UI/end_screen.webp":13198,"assets/UI/keypad_reference.webp":26898,"assets/UI/loader.webp":145124,"assets/UI/new_landing_swiftee_anim.webp":923562,"assets/UI/nudge_hand_new.svg":6860,"assets/UI/peeking_talk_up.webp":1235976,"assets/UI/race_speed_dial.svg":952,"assets/UI/start_card.webp":1024,"assets/UI/start_mascot.webp":9896,"assets/UI/startnew_bg_plain.webp":7920,"assets/UI/sw_anim_rest.webp":5604,"assets/UI/sw_explain_still.webp":18550,"assets/UI/sw_head_celebrate_anim.webp":390546,"assets/UI/sw_head_hint_anim.webp":435706,"assets/UI/sw_head_talking.webp":21900,"assets/UI/sw_head_tryagain_anim.webp":429222,"assets/VO/vo_end.m4a":16543,"assets/VO/vo_g1_1.m4a":28995,"assets/VO/vo_g1_2.m4a":17818,"assets/VO/vo_g1_3.m4a":35913,"assets/VO/vo_g1_4.m4a":19996,"assets/VO/vo_g1_5.m4a":26688,"assets/VO/vo_g1_6.m4a":19405,"assets/VO/vo_g1_7.m4a":34673,"assets/VO/vo_g2_1.m4a":26744,"assets/VO/vo_g2_2.m4a":26501,"assets/VO/vo_g2_3.m4a":24095,"assets/VO/vo_g2_4.m4a":21317,"assets/VO/vo_g2_5.m4a":35403,"assets/VO/vo_g2_6.m4a":12763,"assets/VO/vo_g2_7.m4a":20485,"assets/VO/vo_gate_game.m4a":14822,"assets/VO/vo_gate_guided.m4a":14350,"assets/VO/vo_gate_practice.m4a":16463,"assets/VO/vo_gate_tutorial.m4a":26682,"assets/VO/vo_landing.m4a":66951,"assets/VO/vo_p1_h2.m4a":33979,"assets/VO/vo_p1_h3.m4a":15193,"assets/VO/vo_p1_ok.m4a":24201,"assets/VO/vo_p1_q.m4a":37658,"assets/VO/vo_p1_q1.m4a":19738,"assets/VO/vo_p2_h2.m4a":23937,"assets/VO/vo_p2_h3.m4a":14810,"assets/VO/vo_p2_ok.m4a":21527,"assets/VO/vo_p2_q.m4a":15674,"assets/VO/vo_p3_h2.m4a":25781,"assets/VO/vo_p3_h3.m4a":17252,"assets/VO/vo_p3_ok.m4a":23424,"assets/VO/vo_p3_q.m4a":26654,"assets/VO/vo_p4_h2.m4a":20515,"assets/VO/vo_p4_h3.m4a":18050,"assets/VO/vo_p4_ok.m4a":23687,"assets/VO/vo_p4_q.m4a":28056,"assets/VO/vo_race_a1.m4a":14725,"assets/VO/vo_race_a2.m4a":15035,"assets/VO/vo_race_a3.m4a":15001,"assets/VO/vo_race_a4.m4a":14097,"assets/VO/vo_race_a5.m4a":14617,"assets/VO/vo_race_a6.m4a":14106,"assets/VO/vo_race_a7.m4a":14840,"assets/VO/vo_race_hint_add.m4a":20153,"assets/VO/vo_race_hint_sub.m4a":19468,"assets/VO/vo_race_intro.m4a":13896,"assets/VO/vo_race_intro1.m4a":12467,"assets/VO/vo_race_ok1.m4a":9476,"assets/VO/vo_race_ok2.m4a":10842,"assets/VO/vo_race_q1.m4a":15766,"assets/VO/vo_race_q2.m4a":16537,"assets/VO/vo_race_q3.m4a":15375,"assets/VO/vo_race_q4.m4a":16745,"assets/VO/vo_race_q5.m4a":15537,"assets/VO/vo_race_q6.m4a":15360,"assets/VO/vo_race_q7.m4a":15401,"assets/VO/vo_race_ready.m4a":8825,"assets/VO/vo_race_start.m4a":12782,"assets/VO/vo_race_win.m4a":20217,"assets/VO/vo_retry.m4a":10499,"assets/VO/vo_shabash.m4a":11664,"assets/VO/vo_t1_1.m4a":28044,"assets/VO/vo_t1_2.m4a":23890,"assets/VO/vo_t1_3.m4a":47646,"assets/VO/vo_t1_4.m4a":19304,"assets/VO/vo_t1_5.m4a":20606,"assets/VO/vo_t1_6.m4a":21592,"assets/VO/vo_t1_7.m4a":29697,"assets/VO/vo_t2_1.m4a":28143,"assets/VO/vo_t2_2.m4a":38088,"assets/VO/vo_t2_3.m4a":23437,"assets/VO/vo_t2_4.m4a":23691,"assets/VO/vo_t2_5.m4a":34992,"assets/VO/vo_t2_6.m4a":11798,"assets/VO/vo_t2_7.m4a":21385,"assets/fonts/Baloo2-700.woff2":86108,"assets/fonts/Baloo2-800.woff2":74512,"assets/jet/rear_blue.webp":14782,"assets/jet/rear_green.webp":14692,"assets/jet/rear_red.webp":13972,"assets/jet/rear_yellow.webp":15024,"assets/jet/side_blue.webp":19476,"assets/jet/side_green.webp":18708,"assets/jet/side_red.webp":21190,"assets/jet/side_yellow.webp":20904,"assets/jet/swifty_mounted_v3.webp":207674,"assets/jet/swifty_turn_blue_v2.webp":306384,"assets/jet/swifty_turn_green_v2.webp":286034,"assets/jet/swifty_turn_red_v2.webp":290018,"assets/jet/swifty_turn_yellow_v2.webp":288098,"assets/jet/top_blue.webp":13766,"assets/jet/top_green.webp":14174,"assets/jet/top_red.webp":13876,"assets/jet/top_riders_v1.webp":117594,"assets/jet/top_yellow.webp":15486,"assets/js/victory-sprite-renderer.js":10503,"assets/scenes/bg_classroom_v2.webp":50400,"assets/scenes/bg_terrace.webp":9052,"assets/swiftpal_buttons/btn-finish.svg":1316,"assets/swiftpal_buttons/btn-next-disabled.svg":673,"assets/swiftpal_buttons/btn-next.svg":1271,"assets/swiftpal_buttons/btn-play-round.svg":2645,"assets/swiftpal_buttons/btn-race-go.svg":1090,"assets/swiftpal_buttons/btn-race-start-v2.svg":1510};
+var ASSET_BYTES = {"assets/VO/vo_race_howto.m4a":24170,"assets/Images/last_swifty_happy.webp":723280,"assets/Images/last_swifty_shabaash.webp":686388,"assets/Images/last_swifty_talk.webp":764050,"assets/Images/race_dock.webp":82704,"assets/Images/race_dock_minimal_v2.webp":38926,"assets/Images/race_ocean.webp":58804,"assets/Images/race_title_3d_v3.webp":127468,"assets/Images/race_water_tile.webp":51082,"assets/Images/title_10ka_jadu.webp":65422,"assets/SFX/sfx_burst.m4a":8609,"assets/SFX/sfx_celebrate.m4a":8653,"assets/SFX/sfx_correct.m4a":7403,"assets/SFX/sfx_next.wav":3278,"assets/SFX/sfx_play.m4a":5580,"assets/SFX/sfx_seat.m4a":5286,"assets/SFX/sfx_tap.wav":3824,"assets/SFX/sfx_whoosh.m4a":6383,"assets/SFX/sfx_wrong.m4a":6876,"assets/UI/bgdeco_spark.svg":219,"assets/UI/bgdeco_star.svg":390,"assets/UI/bgdeco_star_o.svg":447,"assets/UI/end_screen.webp":13198,"assets/UI/keypad_reference.webp":26898,"assets/UI/loader.webp":145124,"assets/UI/new_landing_swiftee_anim.webp":923562,"assets/UI/nudge_hand_new.svg":6860,"assets/UI/peeking_talk_up.webp":1235976,"assets/UI/race_speed_dial.svg":952,"assets/UI/start_card.webp":1024,"assets/UI/start_mascot.webp":9896,"assets/UI/startnew_bg_plain.webp":7920,"assets/UI/sw_anim_rest.webp":5604,"assets/UI/sw_explain_still.webp":18550,"assets/UI/sw_head_celebrate_anim.webp":390546,"assets/UI/sw_head_hint_anim.webp":435706,"assets/UI/sw_head_talking.webp":21900,"assets/UI/sw_head_tryagain_anim.webp":429222,"assets/VO/vo_end.m4a":17637,"assets/VO/vo_g1_1.m4a":28125,"assets/VO/vo_g1_2.m4a":17818,"assets/VO/vo_g1_3.m4a":35913,"assets/VO/vo_g1_4.m4a":19996,"assets/VO/vo_g1_5.m4a":26688,"assets/VO/vo_g1_6.m4a":19405,"assets/VO/vo_g1_7.m4a":34673,"assets/VO/vo_g2_1.m4a":26744,"assets/VO/vo_g2_2.m4a":26501,"assets/VO/vo_g2_3.m4a":24095,"assets/VO/vo_g2_4.m4a":21317,"assets/VO/vo_g2_5.m4a":35403,"assets/VO/vo_g2_6.m4a":12763,"assets/VO/vo_g2_7.m4a":20485,"assets/VO/vo_gate_game.m4a":14822,"assets/VO/vo_gate_guided.m4a":14350,"assets/VO/vo_gate_practice.m4a":16463,"assets/VO/vo_gate_tutorial.m4a":26682,"assets/VO/vo_landing.m4a":66951,"assets/VO/vo_p1_h2.m4a":33979,"assets/VO/vo_p1_h3.m4a":15193,"assets/VO/vo_p1_ok.m4a":24201,"assets/VO/vo_p1_q.m4a":37658,"assets/VO/vo_p1_q1.m4a":19738,"assets/VO/vo_p2_h2.m4a":23937,"assets/VO/vo_p2_h3.m4a":14810,"assets/VO/vo_p2_ok.m4a":21527,"assets/VO/vo_p2_q.m4a":15674,"assets/VO/vo_p3_h2.m4a":25781,"assets/VO/vo_p3_h3.m4a":17252,"assets/VO/vo_p3_ok.m4a":23424,"assets/VO/vo_p3_q.m4a":26654,"assets/VO/vo_p4_h2.m4a":20515,"assets/VO/vo_p4_h3.m4a":18050,"assets/VO/vo_p4_ok.m4a":23687,"assets/VO/vo_p4_q.m4a":28056,"assets/VO/vo_race_a1.m4a":14725,"assets/VO/vo_race_a2.m4a":15035,"assets/VO/vo_race_a3.m4a":15001,"assets/VO/vo_race_a4.m4a":14097,"assets/VO/vo_race_a5.m4a":14617,"assets/VO/vo_race_a6.m4a":14106,"assets/VO/vo_race_a7.m4a":14840,"assets/VO/vo_race_hint_add.m4a":20153,"assets/VO/vo_race_hint_sub.m4a":19468,"assets/VO/vo_race_intro.m4a":13896,"assets/VO/vo_race_intro1.m4a":12467,"assets/VO/vo_race_ok1.m4a":9476,"assets/VO/vo_race_ok2.m4a":10842,"assets/VO/vo_race_q1.m4a":15766,"assets/VO/vo_race_q2.m4a":16537,"assets/VO/vo_race_q3.m4a":15375,"assets/VO/vo_race_q4.m4a":16745,"assets/VO/vo_race_q5.m4a":15537,"assets/VO/vo_race_q6.m4a":15360,"assets/VO/vo_race_q7.m4a":15401,"assets/VO/vo_race_ready.m4a":8825,"assets/VO/vo_race_start.m4a":12782,"assets/VO/vo_race_win.m4a":20217,"assets/VO/vo_retry.m4a":10499,"assets/VO/vo_shabash.m4a":11664,"assets/VO/vo_t1_1.m4a":28044,"assets/VO/vo_t1_2.m4a":28075,"assets/VO/vo_t1_3.m4a":47646,"assets/VO/vo_t1_4.m4a":19304,"assets/VO/vo_t1_5.m4a":20606,"assets/VO/vo_t1_6.m4a":21592,"assets/VO/vo_t1_7.m4a":29697,"assets/VO/vo_t2_1.m4a":28143,"assets/VO/vo_t2_2.m4a":29724,"assets/VO/vo_t2_3.m4a":23437,"assets/VO/vo_t2_4.m4a":23691,"assets/VO/vo_t2_5.m4a":34992,"assets/VO/vo_t2_6.m4a":11798,"assets/VO/vo_t2_7.m4a":21385,"assets/fonts/Baloo2-700.woff2":86108,"assets/fonts/Baloo2-800.woff2":74512,"assets/jet/rear_blue.webp":14782,"assets/jet/rear_green.webp":14692,"assets/jet/rear_red.webp":13972,"assets/jet/rear_yellow.webp":15024,"assets/jet/side_blue.webp":19476,"assets/jet/side_green.webp":18708,"assets/jet/side_red.webp":21190,"assets/jet/side_yellow.webp":20904,"assets/jet/swifty_mounted_v3.webp":207674,"assets/jet/top_blue.webp":13766,"assets/jet/top_green.webp":14174,"assets/jet/top_red.webp":13876,"assets/jet/top_riders_v1.webp":117594,"assets/jet/top_yellow.webp":15486,"assets/scenes/bg_classroom_v2.webp":50400,"assets/scenes/bg_terrace.webp":9052,"assets/swiftpal_buttons/btn-finish.svg":1316,"assets/swiftpal_buttons/btn-next-disabled.svg":673,"assets/swiftpal_buttons/btn-next.svg":1271,"assets/swiftpal_buttons/btn-play-round.svg":2645,"assets/swiftpal_buttons/btn-race-go.svg":1090,"assets/swiftpal_buttons/btn-race-start-v2.svg":1510};
 var AssetLoader = (function () {
   var blobs = {}, raw = {}, started = false, done = false, total = 0, got = 0, shown = 0, subs = [], waiters = [];
   var STALL_MS = 15000, MAX_MS = 90000, LANES = 5;
@@ -606,34 +605,7 @@ body.vo-lock .jr-btn{pointer-events:none;}
 /* Full-play-area water celebration after crossing the finish line. */
 .jt-wake{height:calc(45px + var(--boat-speed,4) * 14px);}
 /* Finish camera stays on the race water and tracks the winning craft. */
-.jr-world.victory-mode > :not(.race-victory){visibility:hidden;}
-.race-victory{position:absolute;inset:0;z-index:80;overflow:hidden;perspective:1100px;isolation:isolate;}
-.victory-camera{position:absolute;inset:0;z-index:0;will-change:transform;transform-style:preserve-3d;}
-.victory-camera::before{content:"";position:absolute;inset:-1500px;background:url("assets/Images/race_water_tile.webp") center 0/2666px 1024px repeat-y;transform:translateY(var(--victory-flow,0px));will-change:transform;}
-.victory-camera .jt-sea{animation:none;mask-image:radial-gradient(ellipse at center,#000 25%,transparent 72%);}
-.victory-camera .jt-sea::before,.victory-camera .jt-sea::after{opacity:0;}
-.victory-camera .jr-tag{opacity:0;transition:opacity .35s;}
-.victory-camera .jt-jet:not(.me){filter:blur(.6px);}
-.victory-camera .jt-jet.me{z-index:30;}
-.race-victory::before,.race-victory::after{content:"";position:absolute;left:0;right:0;height:38px;background:#072338;z-index:5;pointer-events:none;transform:scaleY(0);transition:transform .65s;}
-.race-victory::before{top:0;transform-origin:top;}
-.race-victory::after{bottom:0;transform-origin:bottom;}
-.race-victory.cinematic::before,.race-victory.cinematic::after{transform:scaleY(1);}
-.victory-title{position:absolute;left:0;right:0;top:55px;text-align:center;font-size:65px;font-weight:800;line-height:1.15;color:#FFD44C;-webkit-text-stroke:6px #fff;paint-order:stroke fill;filter:drop-shadow(0 5px 0 #1765A6);z-index:6;opacity:0;transform:translateY(-15px);transition:opacity .5s,transform .5s;}
-.race-victory.portrait .victory-title{opacity:1;transform:translateY(0);}
-.victory-hero{position:absolute;width:470px;height:470px;margin:-235px 0 0 -235px;opacity:0;background:url("assets/jet/swifty_mounted_v3.webp") 0 0/200% 200% no-repeat;filter:drop-shadow(0 20px 12px rgba(0,63,118,.25));z-index:4;pointer-events:none;will-change:transform,opacity;}
-.victory-angles{width:500px;height:460px;margin:-230px 0 0 -250px;background:none;}
-.victory-trails{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;}
-.race-victory > .jt-jet.me{z-index:3;}
 /* Win title: plain big orange letters (no box) with a dark outline so they read on the light water. */
-body .stage .victory-title{left:50% !important;right:auto !important;top:44px !important;white-space:nowrap;font-size:84px !important;line-height:1.15 !important;
-  color:#FF8A1F !important;-webkit-text-stroke:10px #fff !important;paint-order:stroke fill;
-  filter:drop-shadow(0 0 0 #0B2F6B) drop-shadow(0 6px 0 #0B3A8C) drop-shadow(0 12px 16px rgba(0,30,80,.35)) !important;
-  opacity:0;transform:translateX(-50%) scale(.2) rotate(-6deg);transition:none;}
-body .stage .race-victory.portrait .victory-title{opacity:1;transform:translateX(-50%) scale(1);animation:winBanner .75s cubic-bezier(.3,1.6,.5,1) both,winBannerWobble 2.4s ease-in-out .9s infinite;}
-@keyframes winBanner{0%{opacity:0;transform:translateX(-50%) scale(.2) rotate(-8deg);}60%{opacity:1;transform:translateX(-50%) scale(1.12) rotate(3deg);}100%{opacity:1;transform:translateX(-50%) scale(1) rotate(0);}}
-@keyframes winBannerWobble{0%,100%{transform:translateX(-50%) scale(1) rotate(0);}50%{transform:translateX(-50%) scale(1.04) rotate(-1.5deg);}}
-@media (prefers-reduced-motion: reduce){body .stage .race-victory.portrait .victory-title{animation:none !important;}}
 .stage.race-mode .nav-btn.active{z-index:90;bottom:38px;}
 
 /* boat picker: empty boats on the water, Swifty standing on the dock */
@@ -1058,6 +1030,12 @@ html.no-anim *,html.no-anim *::before,html.no-anim *::after{animation:none !impo
 .fx-layer .fx-confetti .f{width:calc(var(--w) * var(--z) * var(--scale, 1) * var(--fx-size, 1));
   height:calc(var(--h) * var(--z) * var(--scale, 1) * var(--fx-size, 1));}
 
+/* Review 26-Nov — race win: Swifty stops in the middle of the screen and a big "आप जीत गए!" pops in above her */
+.jr-win-banner{position:absolute;left:50%;top:118px;z-index:60;white-space:nowrap;pointer-events:none;opacity:0;transform:translateX(-50%) scale(.2);
+  font-family:var(--font-hi);font-weight:800;font-size:84px;line-height:1.15;color:#FFD44C;-webkit-text-stroke:6px #fff;paint-order:stroke fill;
+  filter:drop-shadow(0 6px 0 #C46A00) drop-shadow(0 10px 14px rgba(0,40,80,.35));}
+.jr-win-banner.show{animation:winBanner .75s cubic-bezier(.3,1.6,.5,1) forwards;}
+@keyframes winBanner{0%{opacity:0;transform:translateX(-50%) scale(.2) rotate(-8deg);}60%{opacity:1;transform:translateX(-50%) scale(1.12) rotate(3deg);}100%{opacity:1;transform:translateX(-50%) scale(1) rotate(0);}}
 /* Review 25-Nov — race: no clock / battery (panel padding back to normal); Swifty's boat always marked; question first in the middle */
 .stage.race-mode .jr-panel{padding:15px 40px 22px;}
 .stage.race-mode .jr-band{transition:transform .5s cubic-bezier(.3,.7,.3,1);}
@@ -1070,7 +1048,6 @@ html.no-anim *,html.no-anim *::before,html.no-anim *::after{animation:none !impo
 .jt-jet.me .jt-craft{filter:drop-shadow(0 0 1.5px #FFFDE6) drop-shadow(0 0 3px #FFF7A0) drop-shadow(0 0 8px #FFE83A) drop-shadow(0 0 16px rgba(255,226,40,.75));}   /* bright rim + soft yellow glow (reference) */
 .jt-me-mark{position:absolute;left:50%;top:-50px;width:54px;height:42px;margin-left:-27px;z-index:4;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 46%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23FFE45C%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%23FFBC1F%22/%3E%3Cstop offset=%221%22 stop-color=%22%23F29100%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M9 2.5H51Q58.5 2.5 54.8 8.8L34.6 41.2Q30 47.8 25.4 41.2L5.2 8.8Q1.5 2.5 9 2.5Z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M12.5 8H47.5Q51.5 8 49.6 11.4L32.4 37.4Q30 41 27.6 37.4L10.4 11.4Q8.5 8 12.5 8Z%22 fill=%22url%28%23g%29%22 stroke=%22%23DE8600%22 stroke-width=%221.6%22/%3E%3Cpath d=%22M15.5 11H44.5L30 19.5Z%22 fill=%22%23FFF3B0%22 opacity=%22.55%22/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 3px 3px rgba(0,40,80,.25));animation:meMark 1s ease-in-out infinite;}
 @keyframes meMark{0%,100%{translate:0 0;}50%{translate:0 6px;}}
-.victory-camera .jt-me-mark{opacity:0;transition:opacity .35s;}
 /* Review 25-Nov: every yellow highlight is also a pop; the tray itself pops when the 10 / the frame is named */
 .tf-ctr.hl{animation:ctrPop .55s cubic-bezier(.34,1.56,.64,1);}
 @keyframes ctrPop{0%{scale:1;}45%{scale:1.3;}100%{scale:1.06;}}
@@ -1724,7 +1701,6 @@ try{ document.addEventListener("pointerdown", function(e){
 })();
 
 </script>
-<script src="assets/js/victory-sprite-renderer.js"></script>
 <script>window.FLN_OWN_SCALE = true;</script>
 <script>
 /* FLN confetti - standalone, exact copy of the game build (MTG2A04_L02_S01 app.js). No sound.
@@ -1925,7 +1901,7 @@ function engineDown(){
    spoken by the device's Hindi text-to-speech, so the game is fully voiced before recording. */
 const VO_EXT = "m4a";
 /* measured length (s) of every VO file — visual cues are timed against it */
-const VO_DUR = {"vo_race_intro1":1.88,"vo_p1_q1":3.6,"vo_shabash":1.68,"vo_race_ready":1.12,"vo_race_start":1.84,"vo_gate_tutorial":5.24,"vo_gate_guided":2.16,"vo_gate_practice":2.68,"vo_gate_game":2.36,"vo_landing":15.48,"vo_retry":1.52,"vo_t1_1":5.6,"vo_t1_2":4.64,"vo_t1_3":10.36,"vo_t1_4":3.48,"vo_t1_5":3.68,"vo_t1_6":4.04,"vo_t1_7":6.0,"vo_t2_1":5.48,"vo_t2_2":8.28,"vo_t2_3":4.44,"vo_t2_4":4.48,"vo_t2_5":7.2,"vo_t2_6":1.68,"vo_t2_7":4.0,"vo_g1_1":6.04,"vo_g1_2":3.04,"vo_g1_3":7.6,"vo_g1_4":3.64,"vo_g1_5":5.16,"vo_g1_6":3.52,"vo_g1_7":7.16,"vo_g2_1":5.24,"vo_g2_2":5.24,"vo_g2_3":4.56,"vo_g2_4":4.08,"vo_g2_5":7.44,"vo_g2_6":1.92,"vo_g2_7":3.64,"vo_p1_q":8.0,"vo_p1_ok":4.76,"vo_p1_h2":7.12,"vo_p1_h3":2.48,"vo_p2_q":2.72,"vo_p2_ok":4.12,"vo_p2_h2":4.64,"vo_p2_h3":2.44,"vo_p3_q":5.24,"vo_p3_ok":4.44,"vo_p3_h2":5.0,"vo_p3_h3":3.0,"vo_p4_q":5.48,"vo_p4_ok":4.6,"vo_p4_h2":3.76,"vo_p4_h3":3.2,"vo_race_intro":2.2,"vo_race_win":3.6,"vo_end":2.8,"vo_race_hint_add":3.52,"vo_race_hint_sub":3.48,"vo_race_ok1":1.08,"vo_race_ok2":1.52,"vo_race_q1":2.52,"vo_race_a1":2.36,"vo_race_q2":2.8,"vo_race_a2":2.4,"vo_race_q3":2.4,"vo_race_a3":2.48,"vo_race_q4":2.72,"vo_race_a4":2.16,"vo_race_q5":2.56,"vo_race_a5":2.28,"vo_race_q6":2.48,"vo_race_a6":2.24,"vo_race_q7":2.4,"vo_race_a7":2.48};
+const VO_DUR = {"vo_race_howto":4.72,"vo_race_intro1":1.88,"vo_p1_q1":3.6,"vo_shabash":1.68,"vo_race_ready":1.12,"vo_race_start":1.84,"vo_gate_tutorial":5.24,"vo_gate_guided":2.16,"vo_gate_practice":2.68,"vo_gate_game":2.36,"vo_landing":15.48,"vo_retry":1.52,"vo_t1_1":5.6,"vo_t1_2":5.84,"vo_t1_3":10.36,"vo_t1_4":3.48,"vo_t1_5":3.68,"vo_t1_6":4.04,"vo_t1_7":6.0,"vo_t2_1":5.48,"vo_t2_2":6.16,"vo_t2_3":4.44,"vo_t2_4":4.48,"vo_t2_5":7.2,"vo_t2_6":1.68,"vo_t2_7":4.0,"vo_g1_1":5.68,"vo_g1_2":3.04,"vo_g1_3":7.6,"vo_g1_4":3.64,"vo_g1_5":5.16,"vo_g1_6":3.52,"vo_g1_7":7.16,"vo_g2_1":5.24,"vo_g2_2":5.24,"vo_g2_3":4.56,"vo_g2_4":4.08,"vo_g2_5":7.44,"vo_g2_6":1.92,"vo_g2_7":3.64,"vo_p1_q":8.0,"vo_p1_ok":4.76,"vo_p1_h2":7.12,"vo_p1_h3":2.48,"vo_p2_q":2.72,"vo_p2_ok":4.12,"vo_p2_h2":4.64,"vo_p2_h3":2.44,"vo_p3_q":5.24,"vo_p3_ok":4.44,"vo_p3_h2":5.0,"vo_p3_h3":3.0,"vo_p4_q":5.48,"vo_p4_ok":4.6,"vo_p4_h2":3.76,"vo_p4_h3":3.2,"vo_race_intro":2.2,"vo_race_win":3.6,"vo_end":3.08,"vo_race_hint_add":3.52,"vo_race_hint_sub":3.48,"vo_race_ok1":1.08,"vo_race_ok2":1.52,"vo_race_q1":2.52,"vo_race_a1":2.36,"vo_race_q2":2.8,"vo_race_a2":2.4,"vo_race_q3":2.4,"vo_race_a3":2.48,"vo_race_q4":2.72,"vo_race_a4":2.16,"vo_race_q5":2.56,"vo_race_a5":2.28,"vo_race_q6":2.48,"vo_race_a6":2.24,"vo_race_q7":2.4,"vo_race_a7":2.48};
 const VO_SCRIPT = {};             // id -> text, filled as lines are declared (exported to vo_script.csv)
 function V(id, text){ VO_SCRIPT[id] = text; return { id, text }; }
 let hiVoice = null;
@@ -2388,7 +2364,7 @@ const SLIDES = [
   /* PDF page 2 — 02_STORY_SCENE */
   { id:"T1", phase:"tutorial", type:"demoAdd", a:8, b:5, vo:{
       s1:V("vo_t1_1","8 और 5 को जोड़ना है। आइए, इसे एक आसान तरीके से समझते हैं।"),
-      s2:V("vo_t1_2","यहाँ 8 हैं, एक 10 के फ्रेम में, और यहाँ 5 अलग हैं।"),
+      s2:V("vo_t1_2","यहाँ 8 हैं, एक 10 के समूह में, और यहाँ 5 अलग हैं।"),   // re-recorded 26-Nov ("समूह" for "फ्रेम")
       s3:V("vo_t1_3","पहले हम 10 बनाएँगे। 8 को 10 बनाने के लिए, 5 को 2 और 3 में बाँटते हैं, ताकि 8 को 10 बना सकें।"),
       s4:V("vo_t1_4","अब ये 2 गोले, 8 के साथ जोड़ते हैं।"),
       s5:V("vo_t1_5","अब 10 बन गया। 3 गोले अभी बाकी हैं।"),
@@ -2397,7 +2373,7 @@ const SLIDES = [
   /* PDF page 3 — 03_STORY_SCENE */
   { id:"T2", phase:"tutorial", type:"demoSub", n:13, m:5, vo:{
       s1:V("vo_t2_1","13 में से 5 घटाना है। आइए, इसे एक आसान तरीके से समझते हैं।"),
-      s2:V("vo_t2_2","ये कुल 13 गोले हैं, जिसमें ये 10 हैं, एक फ्रेम में, और ये 3 अलग हैं।"),
+      s2:V("vo_t2_2","ये कुल 13 गोले हैं, जिसमें ये 10 हैं, एक समूह में, और ये 3 अलग हैं।"),   // re-recorded 26-Nov
       s3:V("vo_t2_3","अब घटाव में पहले 10 तक आएँगे, फिर बाकी घटाएँगे।"),
       s4:V("vo_t2_4","13 से 10 तक आने के लिए पहले ये 3 घटाते हैं।"),
       s5:V("vo_t2_5","5 में से 3 घटा दिए हैं। अब 2 बाकी हैं। तो बचे हुए 2, 10 में से और घटाएँगे।"),
@@ -2405,7 +2381,7 @@ const SLIDES = [
       s7:V("vo_t2_7","तो 13 घटा 5 बराबर 8।") } },
   /* PDF page 6 — 06_MEET_SEQUENCE */
   { id:"G1", phase:"guided", type:"guidedAdd", a:9, b:4, prompt:"पहले 10 बनाइए, फिर बाकी जोड़िए।", vo:{
-      s1:V("vo_g1_1","9 और 4 को जोड़ना है। आइए, इसे एक आसान तरीके से करते हैं।"),
+      s1:V("vo_g1_1","9 और 4 को जोड़ना है। चलिए, पहले 10 बनाते हैं और फिर जोड़ते हैं।"),   // re-recorded 26-Nov
       s2:V("vo_g1_2","यहाँ 9 हैं और यहाँ 4 हैं।"),
       s3:V("vo_g1_3","पहले 10 बनाएँगे। 9 को 10 बनाने के लिए, 4 को 1 और 3 में बाँटते हैं।"),
       s4:V("vo_g1_4","अब ये 1 गोला, 9 के साथ जोड़िए।"),
@@ -2477,8 +2453,8 @@ const RACE_HOWTO = V("vo_race_howto", "सही उत्तर चुनिए
 /* ---------- slide renderers ---------- */
 /* "यहाँ 8 हैं और यहाँ 5 हैं" — first only the tray's balls turn yellow and grow, then switch off; then only the loose ones */
 /* where the frame / the loose group are named in each "यहाँ…" line (05-Nov recordings); whole = "ये कुल 13 गोले हैं" lights all first */
-const HERE_AT = { vo_t1_2:{ frame:0, group:.69, ten:.45 }, vo_g1_2:{ frame:0, group:.53 },
-                  vo_t2_2:{ whole:true, frame:.42, group:.76, ten:.6 }, vo_g2_2:{ whole:true, frame:.52, group:.76, ten:.52 } };   // ten = where "फ्रेम" / "ये 10" is said
+const HERE_AT = { vo_t1_2:{ frame:0, group:.65, ten:.45 }, vo_g1_2:{ frame:0, group:.53 },          // t1_2 / t2_2: 26-Nov recordings
+                  vo_t2_2:{ whole:true, frame:.42, group:.76, ten:.62 }, vo_g2_2:{ whole:true, frame:.52, group:.76, ten:.52 } };   // ten = where "फ्रेम" / "ये 10" is said
 function hereCues(board, line){
   const len = (VO_DUR[line.id] || 3) * 1000 / voRate(line), at = HERE_AT[line.id] || { frame:0, group:.55 };
   const cues = [[at.frame, () => board.hlFrame(len * (at.group - at.frame))], [at.group, () => board.hlList(board.groups[0], len * (1 - at.group))]];
@@ -2498,7 +2474,9 @@ function introSolo(eq, board){
   return () => { eq.el.classList.add("intro-glide"); void eq.el.offsetWidth; eq.el.style.transform = "";
                  setTimeout(() => board.el.classList.remove("intro-off"), 450); };
 }
-const INTRO_AT = .46;      // "आइए…" starts at ~46% of all four first lines (T1, T2, G1, G2)
+const INTRO_AT = .46;
+const INTRO_AT_BY = { vo_g1_1:.43 };       // 26-Nov vo_g1_1: "चलिए…" starts at 2.46 s of 5.68 s
+const introAt = line => INTRO_AT_BY[line.id] != null ? INTRO_AT_BY[line.id] : INTRO_AT;      // "आइए…" starts at ~46% of all four first lines (T1, T2, G1, G2)
 function introLabels(board, frameTxt, groupTxt, line){
   const cues = hereCues(board, line), n = cues.length;
   return [...cues.slice(0, n - 2), [cues[n - 2][0], () => { board.labels(frameTxt); cues[n - 2][1](); }], [cues[n - 1][0], () => { board.labels(frameTxt, [groupTxt]); cues[n - 1][1](); }]];
@@ -2516,7 +2494,7 @@ R.demoAdd = async (ctx, s, f) => {
   await f.wait(900);
   // "8 और 5 को जोड़ना है…" — the equation's 8 and 5 light up as they are said; on "आइए…" the counters come in
   await f.say(vo.s1, [[.05, () => eq.parts[0].classList.add("say")], [.15, () => eq.parts[0].classList.remove("say")],
-                      [.19, () => eq.parts[2].classList.add("say")], [.34, () => eq.parts[2].classList.remove("say")], [INTRO_AT, reveal]]);
+                      [.19, () => eq.parts[2].classList.add("say")], [.34, () => eq.parts[2].classList.remove("say")], [introAt(vo.s1), reveal]]);
   // "यहाँ 8 हैं और यहाँ 5 हैं" — each number appears under its group as it is said, both groups highlighted in sync
   await f.say(vo.s2, introLabels(board, a, b, vo.s2));
   // "…5 को 2 और 3 में बाँटते हैं" — the 5 splits into 2 and 3 on those words
@@ -2559,7 +2537,7 @@ R.demoSub = async (ctx, s, f) => {
   f.replay = vo.s1;
   const reveal = introSolo(eq, board);
   await f.wait(900);
-  await f.say(vo.s1, [[INTRO_AT, reveal]]);
+  await f.say(vo.s1, [[introAt(vo.s1), reveal]]);
   await f.say(vo.s2, introLabels(board, 10, loose, vo.s2));
   await f.say(vo.s3);
   await f.say(vo.s4);
@@ -2587,7 +2565,7 @@ R.guidedAdd = async (ctx, s, f) => {
   const reveal = introSolo(eq, board);
   voLock(true);
   await f.wait(900);
-  await f.say(vo.s1, [[INTRO_AT, reveal]]);
+  await f.say(vo.s1, [[introAt(vo.s1), reveal]]);
   await f.say(vo.s2, introLabels(board, a, b, vo.s2));
   await f.say(vo.s3);
   board.split([need, rest]); board.labels(a, [need, rest]);
@@ -2645,7 +2623,7 @@ R.guidedSub = async (ctx, s, f) => {
   const reveal = introSolo(eq, board);
   voLock(true);
   await f.wait(900);
-  await f.say(vo.s1, [[INTRO_AT, reveal]]);
+  await f.say(vo.s1, [[introAt(vo.s1), reveal]]);
   await f.say(vo.s2, introLabels(board, 10, loose, vo.s2));
   await f.say(vo.s3);
   await f.say(vo.s4);
@@ -2962,14 +2940,10 @@ function jrWater(layer, getSpeed){
   return () => { alive = false; };
 }
 
-/* Original illustrated sprites, interpolated continuously in the turn direction. */
-function victoryTurnSprite(colorIndex){
-  return window.createVictoryTurnSprite(JR[colorIndex].c);
-}
 
 R.race = async (ctx, s, f) => {
   const { vo } = s;
-  const QUICK = QS.has("win");   // dev: jump straight to the win screen (no VO, no countdown, no questions)
+  const QUICK = QS.has("win");   // dev: jump straight to the finish (no VO, no countdown, no questions)
   $("stage").classList.add("race-mode"); document.body.classList.add("race-page");
   const world = el("div", "jr-world"); ctx.content.appendChild(world);
 
@@ -3024,9 +2998,6 @@ R.race = async (ctx, s, f) => {
   vroom(2);
   pick.remove();
   world.classList.remove("picking");
-  const finishSprites = victoryTurnSprite(me); // Prepare while the questions are played.
-  const killSprites=f.kill.bind(f);
-  f.kill=()=>{finishSprites.dispose();killSprites();};
 
   /* 2. race — seen from above. A live loop moves everything every frame:
         the water streams by at the current speed, each jet ski chases its target position with a little
@@ -3070,6 +3041,11 @@ R.race = async (ctx, s, f) => {
   const icon = el("img", "me"); icon.src = `assets/jet/top_${JR[me].c}.webp`; icon.style.bottom = "0%"; bar.appendChild(icon);
   const pop = el("div", "jt-pop"); world.appendChild(pop);
   const LANES = [333, 555, 777, 999], Y0 = 286, Y1 = 112;
+  /* Review 26-Nov: on screen a boat sits by its place IN THE PACK, not by whole-race progress (that squeezed the race into
+     174 px, so overtaking was invisible). YMID = the pack's middle, SPREAD = px per unit of progress gap. The left bar still
+     shows Swifty's real progress. */
+  const YMID = 250, SPREAD = 650, YTOP = 40, YBOT = 318;
+  let packP = 0, finalPhase = false;                       // finalPhase: line crossed — Swifty stops, the others race on off the top
   const riderTypes = ["swifty", "cat", "panda", "rabbit"];
   const rivalNames = ["बिल्ली", "पांडा", "खरगोश"];
   let rivalIndex = 0;
@@ -3089,7 +3065,11 @@ R.race = async (ctx, s, f) => {
   });
   const meJ = jets[me], rivals = jets.filter(j => j.i !== me);
   // Rivals cruise steadily; only the player receives answer-driven acceleration.
-  rivals.forEach((r, i) => { r.courseOffset = [-.035, -.08, -.12][i]; r.followGap = .21 + i * .035; });
+  /* Review 26-Nov: all start level; while racing the rivals really race — they move up with every question and while
+     the child thinks, so they can be ahead of or behind Swifty; a wrong answer drops her back; she always wins at the end.
+     courseOffset = a rival's lead over the field's pace (re-dealt every question so a different rival leads). */
+  const RIVAL_OFFS = [.13, .02, -.08];
+  rivals.forEach((r, i) => { r.courseOffset = RIVAL_OFFS[i]; });
 
   /* engine hum: a low drone whose pitch follows the speed */
   let hum = null;
@@ -3100,6 +3080,7 @@ R.race = async (ctx, s, f) => {
   const humTo = s => { if(!hum) return; const t = hum.c.currentTime; hum.o.frequency.setTargetAtTime(48 + s * 14, t, .25); hum.o2.frequency.setTargetAtTime(72 + s * 20, t, .25); hum.g.gain.setTargetAtTime(.025 + Math.min(s, 8) * .006, t, .3); };
   const humOff = () => { if(!hum) return; try{ hum.g.gain.setTargetAtTime(0, hum.c.currentTime, .15); const h0 = hum; setTimeout(() => { try{ h0.o.stop(); h0.o2.stop(); }catch(e){} }, 600); }catch(e){} hum = null; };
 
+  let qIdx = -1, qT0 = 0;                                  // current question and when its options appeared (drives the rivals' pace)
   let speed = 0, speedTarget = 4.2, flow = 0, alive = true, started = false, last = performance.now(), thinking = false, finish = null, finishing = false, raceTime = 0;
   let throttleFor = 0;
   const setSpeed = v => {
@@ -3115,7 +3096,7 @@ R.race = async (ctx, s, f) => {
     raceTime += dt;
     if(!finishing && throttleFor > 0){ throttleFor -= dt; if(throttleFor <= 0) setSpeed(4.2); }
     // The camera keeps cruising even when Swifty briefly loses momentum.
-    const cameraPace = !started ? 0 : finishing ? 7.5 : 4.2;      // water and boats stay still through 3-2-1
+    const cameraPace = !started ? 0 : finalPhase ? 0 : finishing ? 7.5 : 4.2;   // after the line the water comes to rest under Swifty      // water and boats stay still through 3-2-1
     speed += (cameraPace - speed) * Math.min(1, dt * 2.2);
     flow = (flow + speed * 95 * dt) % 512;
     sea.style.backgroundPositionY = flow + "px"; sea.style.setProperty("--flow", (flow % 64) + "px");
@@ -3123,12 +3104,14 @@ R.race = async (ctx, s, f) => {
     animateWater(raceTime);
     lines.style.opacity = "0"; // Boost streaks belong to Swifty, not the shared water view.
     lines.style.backgroundPositionY = (flow * 3) + "px";
-    if(finish){ finish.y += speed * 85 * dt; finish.el.style.transform = `translateY(${finish.y}px)`; }
+    if(finish){ finish.y += finalPhase ? (645 - finish.y) * Math.min(1, dt * 1.6) : speed * 85 * dt;   // after the win the line slides on until it is behind Swifty's tail
+                finish.el.style.transform = `translateY(${finish.y}px)`; }
     rivals.forEach(r => {
-      if(!finishing && meJ.target > 0){
-        const desired = r.courseOffset + Math.sin(raceTime * (.55 + r.i * .11) + r.racePhase) * .018;
-        r.target += (desired - r.target) * Math.min(1, dt * 1.2);
-      }
+      if(finishing) return;
+      if(!started || qIdx < 0){ r.target = 0; return; }        // level start line until the first question is up
+      const think = Math.min(1, (raceTime - qT0) / 6);         // the field keeps moving while the child thinks (the leader passes Swifty after ~3-4 s)
+      const desired = (qIdx + think) / questionCount + r.courseOffset + Math.sin(raceTime * (.55 + r.i * .11) + r.racePhase) * .02;
+      r.target += (desired - r.target) * Math.min(1, dt * 1.2);
     });
     jets.forEach(j => {
       const pace = j === meJ ? speedTarget : j.cruiseBase;
@@ -3138,28 +3121,31 @@ R.race = async (ctx, s, f) => {
       j.raceOffset = Math.max(-.12, Math.min(.15, j.raceOffset));
       j.kick *= Math.exp(-dt * 1.35);
       const chop = finishing ? 0 : Math.sin(raceTime * (1.15 + j.i * .08) + j.racePhase) * .025;
-      // Hold the shared starting line until the first correct answer earns a lead.
-      const destination = !finishing && meJ.target === 0 ? 0 : j.target + (finishing ? 0 : (j === meJ ? .24 : 0) + j.raceOffset + j.kick + chop);
+      const destination = !started ? 0 : j.target + (finishing ? 0 : (j === meJ ? .07 : 0) + j.raceOffset + j.kick + chop);
       j.v += ((destination - j.p) * 7 - j.v * 4.6) * dt;
       j.p += j.v * dt;
       j.p = Math.max(-.11, Math.min(finishing ? 1.35 : 1.08, j.p));
     });
-    // Keep rivals behind Swifty without pulling them forward with her progress.
+    { const pk = finishing ? rivals : jets, avg = pk.reduce((s, j) => s + j.p, 0) / pk.length; packP += (avg - packP) * Math.min(1, dt * 3); }   // at the finish the pack = the rivals
     jets.forEach(j => {
-      if(!finishing && meJ.target > 0 && j !== meJ){
-        const ceiling = meJ.p - j.followGap;
-        if(j.p > ceiling){ j.p = ceiling; j.v = Math.min(j.v, 0); }
-      }
       j.ph += dt * (1.8 + j.cruise * .3);
-      const weave = started ? Math.sin(j.ph) * (3 + j.cruise * .8) : 0;
+      const weave = started && !(finalPhase && j === meJ) ? Math.sin(j.ph) * (3 + j.cruise * .8) : (j._w || 0) * Math.exp(-dt * 4);   // her weave settles to 0
       const dx = weave - (j._w || 0); j._w = weave;
       j.lean += ((dx / Math.max(dt, .001)) * .3 - j.lean) * Math.min(1, dt * 6);
-      const y = Y0 - j.p * (Y0 - Y1);
+      let y = Math.max(YTOP, Math.min(YBOT, YMID - (j.p - packP) * SPREAD));
+      if(finalPhase){                                               // review 26-Nov: the winner stops; the others race on and leave through the top
+        if(j.exitY == null){ j.exitY = j._y != null ? j._y : y; j.exitV = j === meJ ? 0 : 185; }
+        if(j !== meJ) j.exitY -= j.exitV * dt;                       // the others cruise on, slowly, and leave through the top
+        else j.exitY += (284 - j.exitY) * Math.min(1, dt * 2.5);     // Swifty stays in her lane and glides to a stop at the screen's vertical centre
+        y = Math.max(-480, j.exitY);
+      }
+      j._y = y;
       j.el.style.transform = `translate(${j.x + weave}px,${y}px)`;
       j.img.style.transform = `rotate(${Math.max(-11, Math.min(11, j.lean))}deg)`;
       const rate = (j.cruise + Math.max(0, j.v) * 14) * (j === meJ ? 1.4 : .9);
       j._acc = (j._acc || 0) + rate * dt * 5;
       if(!started) j._acc = 0;
+      if(finalPhase && j === meJ) j._acc = 0;                       // stopped: no more spray
       while(j._acc >= 1){ j._acc -= 1; spray(j.x + weave, y + 170, j === meJ && meJ.el.classList.contains("turbo")); }
     });
     requestAnimationFrame(step);
@@ -3220,7 +3206,10 @@ R.race = async (ctx, s, f) => {
     setSpeed(4.2);
     f.replay = q.vo;                       // idle / speaker repeats THIS question, not the pick line
     voLock(true); await f.say(q.vo);
-    panel.classList.remove("q-intro"); await f.wait(900);           // sentence slides up, then the options pop in one by one
+    panel.classList.remove("q-intro");
+    qIdx = qi; qT0 = raceTime;                                       // the rivals' pace for this question starts now
+    { const offs = RIVAL_OFFS.slice().sort(() => Math.random() - .5); rivals.forEach((r, i) => { r.courseOffset = offs[i]; }); }
+    await f.wait(900);           // sentence slides up, then the options pop in one by one
     voLock(false);
     let wrong = 0;
     thinking = true;
@@ -3254,7 +3243,7 @@ R.race = async (ctx, s, f) => {
       btn.classList.remove("wrong-flash"); void btn.offsetWidth; btn.classList.add("wrong-flash");
       sfx("sfx_wrong", .45); engineDown();
       meJ.el.classList.remove("boost", "turbo", "slow"); void meJ.el.offsetWidth; meJ.el.classList.add("slow");
-      meJ.kick = -.12; // Swifty loses a little ground, while the water and opponents keep moving.
+      meJ.kick = -.18; // a wrong answer: Swifty drops back while the others keep racing
       // Opponents keep their normal cruising speed on a wrong answer as well.
       voLock(true);
       await f.wait(700);
@@ -3276,140 +3265,28 @@ R.race = async (ctx, s, f) => {
       voLock(false);
     }
   }
-  /* 4. Cross the line, then track the winner in the same race scene. */
+  /* 4. Cross the line. Review 26-Nov: no win screen — Swifty crosses first, the win line is said over the race,
+        then straight on to the last screen. */
   thinking = false; finishing = true; world.dataset.raceState = "finishing";
   disarmNudge(); hideHint(); panel.remove();
   setSpeed(9.2); vroom(3); shake();
-  meJ.target = 1.25; meJ.v += .4; meJ.el.classList.add("turbo");
-  rivals.forEach(r => { r.kick = 0; });
+  meJ.el.classList.add("turbo");                                  // no surge to the top edge: she glides forward and stops in view
+  rivals.forEach((r, k) => { r.kick = 0; r.target = Math.min(r.p + .03, .9 - k * .06); });   // the field eases off — Swifty always takes the win
   setProg(1);
   await f.wait(850);
   const line = el("div", "jt-finish"); world.appendChild(line);
-  finish = { el:line, y:-110 };
-  await f.wait(1200);
-  alive = false; humOff();
-  await finishSprites.ready;
-  if(f.dead) return;
-  const calm = !!(window.FLNMotion && FLNMotion.still());
-  const victory = el("div", "race-victory");
-  const camera = el("div", "victory-camera"); victory.appendChild(camera);
-  // Move the live water, finish line and racers together: no scene replacement.
-  camera.appendChild(sea); camera.appendChild(line);
-  jets.forEach(j => { camera.appendChild(j.el); j.el.classList.remove("turbo", "boost"); });
-  const anchor = { x:meJ.x, y:Y0 - meJ.p * (Y0 - Y1) + 91 };
-  const rivalDepartures = rivals.map(j => ({
-    jet:j, x:j.x + (j._w || 0), y:Y0 - j.p * (Y0 - Y1)
-  }));
-  camera.style.transformOrigin = `${anchor.x}px ${anchor.y}px`;
-  victory.appendChild(el("div", "victory-title", 'आप जीत गए!'));
-  world.appendChild(victory); world.classList.add("victory-mode");
-  world.dataset.raceState = "victory-camera";
-  // Use the original illustrated Swifty and selected jet-ski artwork.
-  world.dataset.finishRenderer = finishSprites.canvas.dataset.renderer;
-  victory.appendChild(meJ.el);
-  { const mk = meJ.el.querySelector(".jt-me-mark"); if(mk) mk.remove(); }
-  meJ.img.style.transform = "";
-  const hero = finishSprites.canvas;
-  victory.appendChild(hero);
-  const trail = el("canvas", "victory-trails"); trail.width = STAGE_W; trail.height = STAGE_H;
-  victory.appendChild(trail);
-  const trailCtx = trail.getContext("2d");
-  let previousTail = null, victoryAlive = true;
-  const victoryStart = performance.now();
-  const killRace = f.kill.bind(f);
-  f.kill = () => { victoryAlive = false; killRace(); };
-  const smooth = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
-  const lowerDuration=1.5,turnDuration=4.4,turnEnd=lowerDuration+turnDuration;
-  // Short, smooth acceleration/deceleration with a steady speed through the turn.
-  const turnProgress = elapsed => {
-    const duration=turnDuration, ramp=.9, speed=1/(duration-ramp);
-    const easeIn = t => speed*(t/2-ramp/(2*Math.PI)*Math.sin(Math.PI*t/ramp));
-    if(elapsed<=0) return 0;
-    if(elapsed>=duration) return 1;
-    if(elapsed<ramp) return easeIn(elapsed);
-    if(elapsed>duration-ramp) return 1-easeIn(duration-elapsed);
-    return speed*(elapsed-ramp/2);
-  };
-  let turnSfx = false;
-  function victoryFrame(now, forceT){
-    if(!victoryAlive || f.dead) return;
-    const t = forceT != null ? forceT : calm ? turnEnd+1 : (performance.now() - victoryStart) / 1000;
-    const lower = smooth(t / lowerDuration);
-    const circle = turnProgress(t - lowerDuration);
-    const front = smooth((t - turnEnd) / .7);
-    // First lower the camera. Its angle stays fixed throughout the single boat turn.
-    camera.style.transform = `translate(${(666-anchor.x)*lower}px,${(360-anchor.y)*lower}px) rotateX(${lower*34}deg) scale(${1+lower*.55})`;
-    camera.style.setProperty("--victory-flow", ((flow+Math.min(t,lowerDuration)*24)%1024)+"px"); // water rests while the jet ski turns (lighter, smoother frames)
-    if(lower<1){
-      sea.style.backgroundPositionY = (flow + t*24) + "px";
-      waterSurface.style.backgroundPositionY = (flow + t*24 + 24) + "px";
-      animateWater(raceTime + t);
-    }
-    sea.style.opacity = String(1-lower);
-    line.style.opacity = String(1 - lower);
-    // Rivals keep travelling forward and leave through the top during the zoom.
-    // Keep the complete craft and wake opaque throughout this camera movement.
-    const departure = smooth(t / 2.4);
-    rivalDepartures.forEach(({jet,x,y}) => {
-      jet.el.style.opacity = "1";
-      jet.el.style.transform = `translate(${x}px,${y - (STAGE_H+240)*departure}px)`;
-    });
-    const angle = circle*Math.PI*2;
-    // Gentle camera tracking brings the last point of the loop to the front/centre.
-    const x = 666 - circle*180 + Math.cos(angle)*180;
-    const y = 360 + circle*100 + Math.sin(angle)*100;
-    const boatX = anchor.x + (x-anchor.x)*lower;
-    const boatY = anchor.y + (y-anchor.y)*lower;
-    const tangent = Math.atan2(-180*Math.sin(angle), -100*Math.cos(angle))*180/Math.PI;
-    const facing = 180 + Math.atan2(180*Math.sin(angle),100*Math.cos(angle))*180/Math.PI + (circle>.5?360:0);
-    const reveal = smooth((t-.55)/1);
-    const spriteScale = .65 + (Math.sin(angle)+1)*.125 + circle*.125;
-    meJ.el.style.transform = `translate(${boatX}px,${boatY-91}px) scale(${1+lower*.5})`;
-    meJ.el.style.opacity = String(1-reveal);
-    finishSprites.draw(facing);
-    hero.style.left = boatX + "px"; hero.style.top = (boatY-90*spriteScale) + "px";
-    hero.style.opacity = String(reveal);
-    hero.style.transform = `rotate(${Math.sin(angle)*4*circle*(1-circle)*(1-front)}deg) scale(${spriteScale})`;
-    victory.dataset.circleDegrees = (circle*360).toFixed(2);
-    victory.dataset.cameraLowered = lower.toFixed(3);
-    if(trailCtx && !calm && t<9){
-      trailCtx.globalCompositeOperation = "destination-out";
-      trailCtx.fillStyle = "rgba(0,0,0,.018)"; trailCtx.fillRect(0,0,STAGE_W,STAGE_H);
-      trailCtx.globalCompositeOperation = "source-over";
-      if(t>lowerDuration && t<turnEnd){
-        const r=tangent*Math.PI/180;
-        const tail={x:boatX-Math.sin(r)*100,y:boatY+Math.cos(r)*100};
-        if(previousTail && Math.hypot(tail.x-previousTail.x,tail.y-previousTail.y)<60){
-          trailCtx.beginPath();trailCtx.moveTo(previousTail.x,previousTail.y);trailCtx.lineTo(tail.x,tail.y);
-          trailCtx.strokeStyle="rgba(235,253,255,.55)";trailCtx.lineWidth=16;trailCtx.lineCap="round";trailCtx.stroke();
-        }
-        previousTail=tail;
-      }
-    }
-    if(!calm && !turnSfx && t >= lowerDuration - .1){ turnSfx = true; sfx("sfx_win_turn", .8); }   // engine rev + water churn + swirl, timed to the 4.4 s turn
-    if(t>=turnEnd+.55 && world.dataset.raceState!=="complete" && !victory.classList.contains("portrait")){
-      victory.classList.add("portrait"); world.dataset.raceState="victory-portrait";
-      if(!calm){ sfx("sfx_win_trophy", .75); setTimeout(() => sfx("sfx_win_applause", .55), 250); setTimeout(() => sfx("sfx_win_yay", .6), 450); }
-    }
-    // The turn ends exactly once; then the scene is still (the loop runs only until the wake trail has faded).
-    if(!calm && forceT == null && t < 9) requestAnimationFrame(victoryFrame);
-  }
-  requestAnimationFrame(victoryFrame);
-  sfx("sfx_celebrate", .7);
+  finish = { el:line, y:20 };      // the line appears at Swifty's nose and, as the water slows, slides under her
+  finalPhase = true; meJ.el.classList.remove("turbo"); setSpeed(2.2);
+  f.later(1300, () => { const wb = el("div", "jr-win-banner", "आप जीत गए!"); world.appendChild(wb); void wb.offsetWidth; wb.classList.add("show"); confettiCannon(); });   // as she comes to rest
+  sfx("sfx_celebrate", .7); confettiCannon();
   voLock(true); f.replay = vo.win;
-  const winVoice = f.say(vo.win);
-  await f.wait(calm ? 100 : Math.round(turnEnd*1000)+650);
-  if(!victory.classList.contains("portrait")) victoryFrame(0, turnEnd + .6);   // safety: always end on the final pose + banner
-  sfx("sfx_burst", .5); confettiCannon();
-  if(!calm) f.later(1300, () => confettiCannon());   // a second burst keeps the party going
-  // The Next button must always come: wait for the win line, but never longer than 3 s after the title.
-  await Promise.race([Promise.all([winVoice, f.wait(calm ? 700 : 650)]), f.wait(3000)]);
-  if(calm) victoryAlive = false;
-  voLock(false); world.dataset.raceState = "complete";
-  // No Next button on the win screen: enjoy the celebration, then move on to the last screen by itself.
-  await f.wait(calm ? 1500 : 3000);
-  if(f.dead) return;
-  window.go(cur + 1);   // (the race has its own local "go" Play button)
+  await f.say(vo.win);
+  // the last screen comes only once the others have left the screen (never more than 4 s extra)
+  await Promise.race([f.until(done => { const chk = () => rivals.every(r => r.exitY != null && r.exitY < -200) ? done() : f.later(100, chk); chk(); }), f.wait(4000)]);
+  voLock(false);
+  alive = false; humOff();
+  world.dataset.raceState = "complete";
+  window.go(cur + 1);
 };
 
 /* short countdown beep */
@@ -3610,7 +3487,6 @@ function lessonAssetUrls(){
   (src.match(/assets\/[A-Za-z0-9_\/.\- ]+?\.(?:webp|svg|m4a|wav|woff2)/g) || []).forEach(u => out.add(u));
   SFX_ALL.forEach(n => out.add("assets/SFX/" + n + audioExt(n)));
   JR.forEach(j => ["side", "top", "rear"].forEach(v => out.add("assets/jet/" + v + "_" + j.c + ".webp")));
-  JR.forEach(j => out.add("assets/jet/swifty_turn_" + j.c + "_v2.webp"));
   out.add("assets/UI/sw_head_hint_anim.webp");                // setMood("hint") builds this name at run time
   return [...out];
 }
@@ -3642,18 +3518,18 @@ function buildDevNav(){
   if($("devNav")) return;
   const bar = el("div", "dev-nav"); bar.id = "devNav";
   const mk = (t, title) => { const b = el("button", "dev-nav-btn", t); b.title = title; return b; };
-  const land = mk("⌂", "landing"), first = mk("⏮", "first"), prev = mk("◀", "prev"), next = mk("▶", "next"), win = mk("🏆", "win screen (आप जीत गए!)"), end = mk("🎉", "last screen");
+  const land = mk("⌂", "landing"), first = mk("⏮", "first"), prev = mk("◀", "prev"), next = mk("▶", "next"), win = mk("🏆", "win · race finish (Swifty stops, the others leave)"), end = mk("🎉", "last screen");
   const sel = el("select", "dev-nav-sel"); sel.title = "jump to slide";
   SLIDES.forEach((s, i) => { const o = el("option"); o.value = i; o.textContent = (i + 1) + ". " + s.id + " · " + s.type; sel.appendChild(o); });
-  [["win", "🏆 WIN · आप जीत गए!"], ["end", "🎉 LAST · end screen"]].forEach(([v, t]) => { const o = el("option"); o.value = v; o.textContent = t; sel.appendChild(o); });
+  [["win", "🏆 WIN · race finish"], ["end", "🎉 LAST · end screen"]].forEach(([v, t]) => { const o = el("option"); o.value = v; o.textContent = t; sel.appendChild(o); });
   const raceIdx = Math.max(0, SLIDES.findIndex(s => s.type === "race"));
-  const openWin = () => location.href = location.pathname + "?dev&slide=" + raceIdx + "&win";
+  const openWin = () => location.href = location.pathname + "?dev&slide=" + raceIdx + "&win";   // ?win: straight to the finish
   const openEnd = () => { leaveStart(); stopVO(); showEnd(); sync(); };
   const lbl = el("span", "dev-nav-lbl");
   const leaveStart = () => { $("startGate").classList.add("hidden"); document.body.classList.remove("is-start"); document.body.classList.add("loaded"); const bl = $("bootLoader"); if(bl) bl.remove(); };
   const jump = i => { i = Math.max(0, Math.min(i, SLIDES.length - 1)); if(QS.has("win")){ location.href = location.pathname + "?dev&slide=" + i; return; } leaveStart(); curPhase = SLIDES[i].phase; go(i); sync(); };
   const sync = () => { const i = Math.max(0, cur); if(document.activeElement !== sel) sel.value = document.body.classList.contains("is-end") ? "end" : QS.has("win") && document.body.classList.contains("race-page") ? "win" : i;
-    lbl.textContent = document.body.classList.contains("is-end") ? "last screen" : QS.has("win") && document.body.classList.contains("race-page") ? "win screen" : document.body.classList.contains("is-start") ? "landing" : (i + 1) + "/" + SLIDES.length + " · " + SLIDES[i].id; };
+    lbl.textContent = document.body.classList.contains("is-end") ? "last screen" : QS.has("win") && document.body.classList.contains("race-page") ? "win · race finish" : document.body.classList.contains("is-start") ? "landing" : (i + 1) + "/" + SLIDES.length + " · " + SLIDES[i].id; };
   land.onclick = () => location.href = location.pathname + "?dev";
   first.onclick = () => jump(0); prev.onclick = () => jump(cur - 1); next.onclick = () => jump(cur + 1);
   win.onclick = openWin; end.onclick = openEnd;
