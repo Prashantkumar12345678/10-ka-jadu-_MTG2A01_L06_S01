@@ -2123,7 +2123,17 @@ function tapHand(){ const h = $("nudgeHand"); h.classList.remove("tap"); void h.
    hand shows it again. opts.hand === false: pulse only (MCQ / race before the answer is shown — the hand would give it away). */
 function nudgeEl(){
   const t = nudge.target; if(!t) return null;
-  if(t.classList && t.classList.contains("tf-ctr")){ const l = document.querySelector(".tf-ctr.live"); if(l) return l; }
+  if(t.classList && t.classList.contains("tf-ctr") && !t.classList.contains("live")){
+    // review 27-Nov: the hand goes to the next ball in line from where it started (frame: from the 10th backwards,
+    // as Swifty does in T2; loose: from the first onwards) — not always to the first ball
+    const all = [...document.querySelectorAll(".tf-board .tf-ctr")], ti = all.indexOf(t), live = all.filter(e => e.classList.contains("live"));
+    if(live.length){ if(ti < 0) return live[0];
+      const before = live.filter(e => all.indexOf(e) < ti), after = live.filter(e => all.indexOf(e) > ti);
+      if(!after.length) return before[before.length - 1];
+      if(!before.length) return after[0];
+      const b = before[before.length - 1], a = after[0];
+      return ti - all.indexOf(b) <= all.indexOf(a) - ti ? b : a; }
+  }
   return t.isConnected ? t : null;
 }
 function showNudgeHand(){ if(!nudge.hand || document.body.classList.contains("vo-lock")) return; const e = nudgeEl(); if(e) handAt(e); }
@@ -2182,7 +2192,12 @@ class Board{
     this.all().forEach((c, i) => {
       c.el.style.animationDelay = (i * 60) + "ms"; c.el.classList.add("enter");
       // drop the entry animation once it has played, so a later highlight ending can't replay it (balls popping in again)
-      c.el.addEventListener("animationend", ev => { if(ev.animationName === "ctrIn"){ c.el.classList.remove("enter"); c.el.style.animationDelay = ""; } });
+      const settle = () => { c.el.classList.remove("enter"); c.el.style.animationDelay = ""; };
+      c.el.addEventListener("animationend", ev => { if(ev.animationName === "ctrIn") settle(); });
+      // review 27-Nov (P2 "11 left, then 16 come back"): on a slow phone the entry can be cut short by a highlight or a
+      // pause, "animationend" never comes, and the next highlight ending replayed the entry → every ball popped in again
+      c.el.addEventListener("animationcancel", ev => { if(ev.animationName === "ctrIn") settle(); });
+      setTimeout(settle, i * 60 + 900);
     });
   }
   mk(){ const e = el("div", "tf-ctr"); this.el.appendChild(e); const c = { el:e, dim:false }; e._ctr = c; return c; }
@@ -2234,13 +2249,13 @@ class Board{
   }
   setNear(on){ this.near = on; this.layout(); }
   allGood(){ this.undimmed(this.all()).forEach((c, i) => setTimeout(() => { c.el.classList.remove("hl"); c.el.classList.add("good"); }, i * 50)); }   // the answer: every ball still counted turns green
-  dim(c){ c.dim = true; c.el.classList.add("dim"); c.el.classList.remove("live","good"); }
+  dim(c){ c.dim = true; c.el.classList.add("dim"); c.el.classList.remove("live","good","enter"); }
   live(list, on){ list.forEach(c => c.el.classList.toggle("live", on)); }
   popFrame(){ this.frameEl.classList.remove("pop"); void this.frameEl.offsetWidth; this.frameEl.classList.add("pop"); }
   hlTen(ms){ this.popFrame(); this.hlFrame(ms); }          // "10 बन गया" / the frame is named: tray + its balls pop
   hlFrame(ms){ this.frameEl.classList.remove("hl"); void this.frameEl.offsetWidth; this.frameEl.classList.add("hl"); this.hlList(this.undimmed(this.frame), ms); }
   /* highlight = the balls brighten and pulse gently where they are; they never move */
-  hlList(list, ms){ list.forEach(c => { c.el.classList.remove("hl"); void c.el.offsetWidth; c.el.classList.add("hl"); clearTimeout(c._hlT); c._hlT = setTimeout(() => c.el.classList.remove("hl"), ms || 1200); }); }   // review 26-Nov: highlights let go sooner (was 2.4 s)
+  hlList(list, ms){ list.forEach(c => { c.el.classList.remove("hl", "enter"); void c.el.offsetWidth; c.el.classList.add("hl"); clearTimeout(c._hlT); c._hlT = setTimeout(() => c.el.classList.remove("hl"), ms || 1200); }); }   // review 26-Nov: highlights let go sooner (was 2.4 s)
   undimmed(list){ return list.filter(c => !c.dim); }
   cellEl(i){ return this.frameEl.children[i]; }
 
@@ -2845,7 +2860,7 @@ R.practiceSub = async (ctx, s, f) => {
   f.replay = vo.q;
   voLock(true); await f.wait(900);
   const qSync = () => eq.partCues([[0, 270, 1050], [2, 1640, 1950]]);   // review 27-Nov: "16 … 8" in the equation light with the voice
-  f.replayCues = () => [...qSync(), [.12, () => { board.hlFrame(1200); board.hlList(board.groups[0], 1200); }]];
+  f.replayCues = () => [...qSync(), [.12, () => { board.hlFrame(1200); board.hlList(board.undimmed(board.groups[0]), 1200); }]];   // removed balls stay removed
   await f.say(vo.q, [...qSync(), [.12, () => { board.labels(10, [loose]); board.hlFrame(1200); board.hlList(board.groups[0], 1200); }]]);   // "16": the whole 16 lights together, its numbers come with it
   voLock(false);
   await f.until(done => {
