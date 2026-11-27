@@ -77,10 +77,9 @@
   window.addEventListener("pagehide", pause);
   window.addEventListener("pageshow", function () { if (!document.hidden) resume(); });
 })();
-/* AUDIO FORMAT: VO and SFX are AAC in .m4a (plays in Chrome/Edge/Firefox, Safari/iOS and Android WebView).
-   sfx_next and sfx_tap stay WAV: at 0.1 s the m4a container header alone makes them bigger than the WAV. */
-var AUDIO_WAV = { sfx_next: 1, sfx_tap: 1 };
-function audioExt(id) { return AUDIO_WAV[id] ? ".wav" : ".m4a"; }
+/* AUDIO FORMAT (27-Nov): every VO and SFX is Ogg Opus (.ogg) — VO 32 kbps, SFX 48 kbps, encoded from the original WAVs.
+   Plays in Chrome / Edge / Firefox and Android WebView; Safari / iOS only from Safari 17 (iOS 17). */
+function audioExt(id) { return ".ogg"; }
 var SFX_ALL = ["sfx_burst", "sfx_celebrate", "sfx_correct", "sfx_next", "sfx_play", "sfx_seat", "sfx_tap", "sfx_whoosh", "sfx_wrong"];
 /* ASSET PRELOADER. Every file the lesson plays or shows is downloaded once, up front, behind the title screen,
    and kept as an in-memory blob, so nothing waits on the network mid-lesson. url(src) hands back the blob: URL
@@ -91,7 +90,7 @@ var SFX_ALL = ["sfx_burst", "sfx_celebrate", "sfx_correct", "sfx_next", "sfx_pla
    - queue: the landing's own files first, then smallest-first, 5 at a time
    - failure never blocks: a failed / refused (file://) / stalled (15 s without bytes) / over-long (90 s) transfer
      counts as done and that file simply loads from its normal path when it is used */
-var ASSET_BYTES = {"assets/VO/vo_race_howto.m4a":24170,"assets/Images/last_swifty_happy.webp":723280,"assets/Images/last_swifty_shabaash.webp":686388,"assets/Images/last_swifty_talk.webp":764050,"assets/Images/race_dock.webp":82704,"assets/Images/race_dock_minimal_v2.webp":38926,"assets/Images/race_ocean.webp":58804,"assets/Images/race_title_3d_v3.webp":127468,"assets/Images/race_water_tile.webp":51082,"assets/Images/title_10ka_jadu.webp":65422,"assets/SFX/sfx_burst.m4a":8609,"assets/SFX/sfx_celebrate.m4a":8653,"assets/SFX/sfx_correct.m4a":7403,"assets/SFX/sfx_next.wav":3278,"assets/SFX/sfx_play.m4a":5580,"assets/SFX/sfx_seat.m4a":5286,"assets/SFX/sfx_tap.wav":3824,"assets/SFX/sfx_whoosh.m4a":6383,"assets/SFX/sfx_wrong.m4a":6876,"assets/UI/bgdeco_spark.svg":219,"assets/UI/bgdeco_star.svg":390,"assets/UI/bgdeco_star_o.svg":447,"assets/UI/end_screen.webp":13198,"assets/UI/keypad_reference.webp":26898,"assets/UI/loader.webp":145124,"assets/UI/new_landing_swiftee_anim.webp":923562,"assets/UI/nudge_hand_new.svg":6860,"assets/UI/peeking_talk_up.webp":1235976,"assets/UI/race_speed_dial.svg":952,"assets/UI/start_card.webp":1024,"assets/UI/start_mascot.webp":9896,"assets/UI/startnew_bg_plain.webp":7920,"assets/UI/sw_anim_rest.webp":5604,"assets/UI/sw_explain_still.webp":18550,"assets/UI/sw_head_celebrate_anim.webp":390546,"assets/UI/sw_head_hint_anim.webp":435706,"assets/UI/sw_head_talking.webp":21900,"assets/UI/sw_head_tryagain_anim.webp":429222,"assets/VO/vo_end.m4a":17637,"assets/VO/vo_g1_1.m4a":28125,"assets/VO/vo_g1_2.m4a":17818,"assets/VO/vo_g1_3.m4a":35913,"assets/VO/vo_g1_4.m4a":19996,"assets/VO/vo_g1_5.m4a":26688,"assets/VO/vo_g1_6.m4a":19405,"assets/VO/vo_g1_7.m4a":34673,"assets/VO/vo_g2_1.m4a":26744,"assets/VO/vo_g2_2.m4a":26501,"assets/VO/vo_g2_3.m4a":24095,"assets/VO/vo_g2_4.m4a":21317,"assets/VO/vo_g2_5.m4a":35403,"assets/VO/vo_g2_6.m4a":12763,"assets/VO/vo_g2_7.m4a":20485,"assets/VO/vo_gate_game.m4a":14822,"assets/VO/vo_gate_guided.m4a":14350,"assets/VO/vo_gate_practice.m4a":16463,"assets/VO/vo_gate_tutorial.m4a":26682,"assets/VO/vo_landing.m4a":30792,"assets/VO/vo_p1_h2.m4a":33979,"assets/VO/vo_p1_h3.m4a":15193,"assets/VO/vo_p1_ok.m4a":24201,"assets/VO/vo_p1_q.m4a":37658,"assets/VO/vo_p1_q1.m4a":19738,"assets/VO/vo_p2_h2.m4a":23937,"assets/VO/vo_p2_h3.m4a":14810,"assets/VO/vo_p2_ok.m4a":21527,"assets/VO/vo_p2_q.m4a":15674,"assets/VO/vo_p3_h2.m4a":25781,"assets/VO/vo_p3_h3.m4a":17252,"assets/VO/vo_p3_ok.m4a":23424,"assets/VO/vo_p3_q.m4a":26654,"assets/VO/vo_p4_h2.m4a":20515,"assets/VO/vo_p4_h3.m4a":18050,"assets/VO/vo_p4_ok.m4a":23687,"assets/VO/vo_p4_q.m4a":28056,"assets/VO/vo_race_a1.m4a":14725,"assets/VO/vo_race_a2.m4a":15035,"assets/VO/vo_race_a3.m4a":15001,"assets/VO/vo_race_a4.m4a":14097,"assets/VO/vo_race_a5.m4a":14617,"assets/VO/vo_race_a6.m4a":14106,"assets/VO/vo_race_a7.m4a":14840,"assets/VO/vo_race_hint_add.m4a":20153,"assets/VO/vo_race_hint_sub.m4a":19468,"assets/VO/vo_race_intro.m4a":13896,"assets/VO/vo_race_intro1.m4a":12467,"assets/VO/vo_race_ok1.m4a":9476,"assets/VO/vo_race_ok2.m4a":10842,"assets/VO/vo_race_q1.m4a":15766,"assets/VO/vo_race_q2.m4a":16537,"assets/VO/vo_race_q3.m4a":15375,"assets/VO/vo_race_q4.m4a":16745,"assets/VO/vo_race_q5.m4a":15537,"assets/VO/vo_race_q6.m4a":15360,"assets/VO/vo_race_q7.m4a":15401,"assets/VO/vo_race_ready.m4a":8825,"assets/VO/vo_race_start.m4a":12782,"assets/VO/vo_race_win.m4a":15530,"assets/VO/vo_retry.m4a":10499,"assets/VO/vo_shabash.m4a":11664,"assets/VO/vo_t1_1.m4a":28044,"assets/VO/vo_t1_2.m4a":28075,"assets/VO/vo_t1_3.m4a":47646,"assets/VO/vo_t1_4.m4a":19304,"assets/VO/vo_t1_5.m4a":20606,"assets/VO/vo_t1_6.m4a":21592,"assets/VO/vo_t1_7.m4a":29697,"assets/VO/vo_t2_1.m4a":28143,"assets/VO/vo_t2_2.m4a":29724,"assets/VO/vo_t2_3.m4a":23437,"assets/VO/vo_t2_4.m4a":23691,"assets/VO/vo_t2_5.m4a":34992,"assets/VO/vo_t2_6.m4a":11798,"assets/VO/vo_t2_7.m4a":21385,"assets/fonts/Baloo2-700.woff2":86108,"assets/fonts/Baloo2-800.woff2":74512,"assets/jet/rear_blue.webp":14782,"assets/jet/rear_green.webp":14692,"assets/jet/rear_red.webp":13972,"assets/jet/rear_yellow.webp":15024,"assets/jet/side_blue.webp":19476,"assets/jet/side_green.webp":18708,"assets/jet/side_red.webp":21190,"assets/jet/side_yellow.webp":20904,"assets/jet/swifty_mounted_v3.webp":207674,"assets/jet/top_blue.webp":13766,"assets/jet/top_green.webp":14174,"assets/jet/top_red.webp":13876,"assets/jet/top_riders_v1.webp":117594,"assets/jet/top_yellow.webp":15486,"assets/scenes/bg_classroom_v2.webp":50400,"assets/scenes/bg_terrace.webp":9052,"assets/swiftpal_buttons/btn-finish.svg":1316,"assets/swiftpal_buttons/btn-next-disabled.svg":673,"assets/swiftpal_buttons/btn-next.svg":1271,"assets/swiftpal_buttons/btn-play-round.svg":2645,"assets/swiftpal_buttons/btn-race-go.svg":1090,"assets/swiftpal_buttons/btn-race-start-v2.svg":1510};
+var ASSET_BYTES = {"assets/VO/vo_end.ogg":11796,"assets/VO/vo_g1_1.ogg":21269,"assets/VO/vo_g1_2.ogg":10794,"assets/VO/vo_g1_3.ogg":26021,"assets/VO/vo_g1_4.ogg":11756,"assets/VO/vo_g1_5.ogg":18639,"assets/VO/vo_g1_6.ogg":10473,"assets/VO/vo_g1_7.ogg":25244,"assets/VO/vo_g2_1.ogg":18657,"assets/VO/vo_g2_2.ogg":18065,"assets/VO/vo_g2_3.ogg":16034,"assets/VO/vo_g2_4.ogg":13956,"assets/VO/vo_g2_5.ogg":26727,"assets/VO/vo_g2_6.ogg":5802,"assets/VO/vo_g2_7.ogg":12010,"assets/VO/vo_gate_game.ogg":7552,"assets/VO/vo_gate_guided.ogg":6813,"assets/VO/vo_gate_practice.ogg":9338,"assets/VO/vo_gate_tutorial.ogg":18453,"assets/VO/vo_landing.ogg":24746,"assets/VO/vo_p1_h2.ogg":24010,"assets/VO/vo_p1_h3.ogg":8796,"assets/VO/vo_p1_ok.ogg":16557,"assets/VO/vo_p1_q.ogg":28025,"assets/VO/vo_p1_q1.ogg":12445,"assets/VO/vo_p2_h2.ogg":15632,"assets/VO/vo_p2_h3.ogg":7965,"assets/VO/vo_p2_ok.ogg":13851,"assets/VO/vo_p2_q.ogg":9324,"assets/VO/vo_p3_h2.ogg":16815,"assets/VO/vo_p3_h3.ogg":10644,"assets/VO/vo_p3_ok.ogg":16102,"assets/VO/vo_p3_q.ogg":18037,"assets/VO/vo_p4_h2.ogg":12290,"assets/VO/vo_p4_h3.ogg":10900,"assets/VO/vo_p4_ok.ogg":15897,"assets/VO/vo_p4_q.ogg":20796,"assets/VO/vo_race_a1.ogg":7970,"assets/VO/vo_race_a2.ogg":7720,"assets/VO/vo_race_a3.ogg":7831,"assets/VO/vo_race_a4.ogg":7514,"assets/VO/vo_race_a5.ogg":7211,"assets/VO/vo_race_a6.ogg":7193,"assets/VO/vo_race_a7.ogg":8007,"assets/VO/vo_race_hint_add.ogg":12303,"assets/VO/vo_race_hint_sub.ogg":11997,"assets/VO/vo_race_howto.ogg":17994,"assets/VO/vo_race_intro.ogg":6793,"assets/VO/vo_race_intro1.ogg":6088,"assets/VO/vo_race_ok1.ogg":3474,"assets/VO/vo_race_ok2.ogg":4849,"assets/VO/vo_race_q1.ogg":8397,"assets/VO/vo_race_q2.ogg":8810,"assets/VO/vo_race_q3.ogg":8168,"assets/VO/vo_race_q4.ogg":9575,"assets/VO/vo_race_q5.ogg":8782,"assets/VO/vo_race_q6.ogg":9121,"assets/VO/vo_race_q7.ogg":8743,"assets/VO/vo_race_ready.ogg":3430,"assets/VO/vo_race_start.ogg":6142,"assets/VO/vo_race_win.ogg":10086,"assets/VO/vo_retry.ogg":4600,"assets/VO/vo_shabash.ogg":5228,"assets/VO/vo_t1_1.ogg":19154,"assets/VO/vo_t1_2.ogg":21694,"assets/VO/vo_t1_3.ogg":35044,"assets/VO/vo_t1_4.ogg":11438,"assets/VO/vo_t1_5.ogg":11682,"assets/VO/vo_t1_6.ogg":14278,"assets/VO/vo_t1_7.ogg":21143,"assets/VO/vo_t2_1.ogg":19426,"assets/VO/vo_t2_2.ogg":23148,"assets/VO/vo_t2_3.ogg":15104,"assets/VO/vo_t2_4.ogg":15819,"assets/VO/vo_t2_5.ogg":24301,"assets/VO/vo_t2_6.ogg":5424,"assets/VO/vo_t2_7.ogg":12985,"assets/SFX/sfx_burst.ogg":8292,"assets/SFX/sfx_celebrate.ogg":7576,"assets/SFX/sfx_correct.ogg":6234,"assets/SFX/sfx_next.ogg":1114,"assets/SFX/sfx_play.ogg":2515,"assets/SFX/sfx_seat.ogg":3097,"assets/SFX/sfx_tap.ogg":798,"assets/SFX/sfx_whoosh.ogg":3758,"assets/SFX/sfx_wrong.ogg":4143,"assets/Images/last_swifty_happy.webp":723280,"assets/Images/last_swifty_shabaash.webp":686388,"assets/Images/last_swifty_talk.webp":764050,"assets/Images/race_dock.webp":82704,"assets/Images/race_dock_minimal_v2.webp":38926,"assets/Images/race_ocean.webp":58804,"assets/Images/race_title_3d_v3.webp":127468,"assets/Images/race_water_tile.webp":51082,"assets/Images/title_10ka_jadu.webp":65422,"assets/UI/bgdeco_spark.svg":219,"assets/UI/bgdeco_star.svg":390,"assets/UI/bgdeco_star_o.svg":447,"assets/UI/end_screen.webp":13198,"assets/UI/keypad_reference.webp":26898,"assets/UI/loader.webp":145124,"assets/UI/new_landing_swiftee_anim.webp":923562,"assets/UI/nudge_hand_new.svg":6860,"assets/UI/peeking_talk_up.webp":1235976,"assets/UI/race_speed_dial.svg":952,"assets/UI/start_card.webp":1024,"assets/UI/start_mascot.webp":9896,"assets/UI/startnew_bg_plain.webp":7920,"assets/UI/sw_anim_rest.webp":5604,"assets/UI/sw_explain_still.webp":18550,"assets/UI/sw_head_celebrate_anim.webp":390546,"assets/UI/sw_head_hint_anim.webp":435706,"assets/UI/sw_head_talking.webp":21900,"assets/UI/sw_head_tryagain_anim.webp":429222,"assets/fonts/Baloo2-700.woff2":86108,"assets/fonts/Baloo2-800.woff2":74512,"assets/jet/rear_blue.webp":14782,"assets/jet/rear_green.webp":14692,"assets/jet/rear_red.webp":13972,"assets/jet/rear_yellow.webp":15024,"assets/jet/side_blue.webp":19476,"assets/jet/side_green.webp":18708,"assets/jet/side_red.webp":21190,"assets/jet/side_yellow.webp":20904,"assets/jet/swifty_mounted_v3.webp":207674,"assets/jet/top_blue.webp":13766,"assets/jet/top_green.webp":14174,"assets/jet/top_red.webp":13876,"assets/jet/top_riders_v1.webp":117594,"assets/jet/top_yellow.webp":15486,"assets/scenes/bg_classroom_v2.webp":50400,"assets/scenes/bg_terrace.webp":9052,"assets/swiftpal_buttons/btn-finish.svg":1316,"assets/swiftpal_buttons/btn-next-disabled.svg":673,"assets/swiftpal_buttons/btn-next.svg":1271,"assets/swiftpal_buttons/btn-play-round.svg":2645,"assets/swiftpal_buttons/btn-race-go.svg":1090,"assets/swiftpal_buttons/btn-race-start-v2.svg":1510};
 var AssetLoader = (function () {
   var blobs = {}, raw = {}, pend = {}, started = false, done = false, total = 0, got = 0, shown = 0, subs = [], waiters = [];
   var STALL_MS = 15000, MAX_MS = 90000, LANES = 5;
@@ -173,7 +172,7 @@ function audioFrom(src) {
   feedback box, phase-transition peek, celebration, confetti + star sky) follows the
   HI02H05_L02_S02 reference build. Ten-frame mechanics are specific to this lesson.
 
-  VOICE-OVER: every line has an id (vo_*) and a file assets/VO/<id>.m4a (placeholder voice:
+  VOICE-OVER: every line has an id (vo_*) and a file assets/VO/<id>.ogg (placeholder voice:
   macOS "Lekha" hi-IN). To replace with studio recordings, overwrite the files with the same names.
   If a file is missing the line falls back to the device's Hindi text-to-speech.
   Full script: vo_script.csv.
@@ -1176,7 +1175,7 @@ try{ if(/[?&]still=1/.test(location.search))
        assets/SFX and taught audioDir() to _sfxFile and playSfx - but cue() is a THIRD loader,
        inside the kit block, with its own hard-coded folder, so every effect it plays (correct,
        wrong, burst, celebrate, sprinkle) has been asking for a file that is not there. Caught
-       by logging a real match: the confetti burst requested assets/VO/sfx_burst.ogg.
+       by logging a real match: the confetti burst requested sfx_burst from the VO folder.
        audioDir lives in a later script block, but cue() only ever runs on a user action, long
        after that block has parsed; the inline fallback covers the impossible case rather than
        letting a missing helper silence the effects a second time. */
@@ -1841,8 +1840,9 @@ try{ document.addEventListener("pointerdown", function(e){
   if(window.visualViewport) window.visualViewport.addEventListener("resize", fit);
 })();
 
-/* ---- the game's call (app.js confettiCannon), without its sound ---- */
+/* ---- the game's call (app.js confettiCannon); review 27-Nov: with its burst sound ---- */
 function confettiCannon(){
+  if(typeof sfx === "function") sfx("sfx_burst", .55);
   if(!document.getElementById("fxLayer")){
     var l = document.createElement("div"); l.className = "fx-layer"; l.id = "fxLayer"; l.setAttribute("aria-hidden", "true");
     document.body.appendChild(l);
@@ -1906,9 +1906,9 @@ function engineDown(){
 }
 
 /* ---------- VOICE-OVER ----------
-   Every line plays assets/VO/<id>.m4a. If the file is missing the line is
+   Every line plays assets/VO/<id>.ogg. If the file is missing the line is
    spoken by the device's Hindi text-to-speech, so the game is fully voiced before recording. */
-const VO_EXT = "m4a";
+const VO_EXT = "ogg";
 /* measured length (s) of every VO file — visual cues are timed against it */
 const VO_DUR = {"vo_race_howto":4.72,"vo_race_intro1":1.88,"vo_p1_q1":3.6,"vo_shabash":1.68,"vo_race_ready":1.12,"vo_race_start":1.84,"vo_gate_tutorial":5.24,"vo_gate_guided":2.16,"vo_gate_practice":2.68,"vo_gate_game":2.36,"vo_landing":6.28,"vo_retry":1.52,"vo_t1_1":5.6,"vo_t1_2":5.84,"vo_t1_3":10.36,"vo_t1_4":3.48,"vo_t1_5":3.68,"vo_t1_6":4.04,"vo_t1_7":6.0,"vo_t2_1":5.48,"vo_t2_2":6.16,"vo_t2_3":4.44,"vo_t2_4":4.48,"vo_t2_5":7.2,"vo_t2_6":1.68,"vo_t2_7":4.0,"vo_g1_1":5.68,"vo_g1_2":3.04,"vo_g1_3":7.6,"vo_g1_4":3.64,"vo_g1_5":5.16,"vo_g1_6":3.52,"vo_g1_7":7.16,"vo_g2_1":5.24,"vo_g2_2":5.24,"vo_g2_3":4.56,"vo_g2_4":4.08,"vo_g2_5":7.44,"vo_g2_6":1.92,"vo_g2_7":3.64,"vo_p1_q":8.0,"vo_p1_ok":4.76,"vo_p1_h2":7.12,"vo_p1_h3":2.48,"vo_p2_q":2.72,"vo_p2_ok":4.12,"vo_p2_h2":4.64,"vo_p2_h3":2.44,"vo_p3_q":5.24,"vo_p3_ok":4.44,"vo_p3_h2":5.0,"vo_p3_h3":3.0,"vo_p4_q":5.48,"vo_p4_ok":4.6,"vo_p4_h2":3.76,"vo_p4_h3":3.2,"vo_race_intro":2.2,"vo_race_win":2.65,"vo_end":3.08,"vo_race_hint_add":3.52,"vo_race_hint_sub":3.48,"vo_race_ok1":1.08,"vo_race_ok2":1.52,"vo_race_q1":2.52,"vo_race_a1":2.36,"vo_race_q2":2.8,"vo_race_a2":2.4,"vo_race_q3":2.4,"vo_race_a3":2.48,"vo_race_q4":2.72,"vo_race_a4":2.16,"vo_race_q5":2.56,"vo_race_a5":2.28,"vo_race_q6":2.48,"vo_race_a6":2.24,"vo_race_q7":2.4,"vo_race_a7":2.48};
 const VO_SCRIPT = {};             // id -> text, filled as lines are declared (exported to vo_script.csv)
@@ -2097,7 +2097,9 @@ async function handCarry(f, ball, move, to){
 /* the 3 (or any group) pulse: they light and pulse a few times where they are */
 function pulseList(list){ list.forEach(c => { c.el.classList.remove("idle-call"); void c.el.offsetWidth; c.el.classList.add("hl", "idle-call"); setTimeout(() => c.el.classList.remove("idle-call", "hl"), 2400); }); }
 /* MCQ: parts of the equation lit with the "well done" line (measured from the recordings, ms) */
-const OK_SYNC = { vo_p3_ok:[[0, 1580, 1950], [2, 2130, 2420], [3, 2440, 2950], [4, 3300, 3900]],
+const OK_SYNC = { vo_p1_ok:[[0, 1650, 2050], [2, 2480, 2780], [3, 2780, 3330], [4, 3480, 4150]],             // P1 "8 और 6 मिलकर 14"
+                  vo_p2_ok:[[0, 1250, 1620], [1, 1620, 1960], [2, 2180, 2520], [3, 2720, 3220], [4, 3320, 3700]],   // P2 "16 घटा 8 बराबर 8"
+                  vo_p3_ok:[[0, 1580, 1950], [2, 2130, 2420], [3, 2440, 2950], [4, 3300, 3900]],
                   vo_p4_ok:[[0, 1820, 2300], [1, 2420, 2600], [2, 2620, 3080], [3, 3200, 3580], [4, 3600, 4250]] };
 async function answerLand(f, eq, v, board){
   eq.set(v, "done landed");                            // already green (fill + border) while it pulses
@@ -2628,9 +2630,9 @@ R.guidedAdd = async (ctx, s, f) => {
   { const three = board.groups[1], mid = three[Math.floor(three.length / 2)];
     await sumUp(f, sub.el, board.lblFrame, board.lblGroups[1], 10, a + b, eq.box,
       { lit:() => board.hlList(board.undimmed(board.frame)) }, { el:mid.el, lit:() => board.hlList(three) }, () => board.allGood()); }
-  await answerLand(f, eq, a + b, board); sfx("sfx_correct", .6); confettiCannon(); setMood("happy");   // review 27-Nov: no lasting green
+  await answerLand(f, eq, a + b, board); sfx("sfx_correct", .6); setMood("happy");   // review 27-Nov: no lasting green
   voLock(true);
-  await f.say(VO_SHABASH);                                  // same as G2: the confetti lands on "शाबाश!"
+  await f.say(VO_SHABASH, [[0, confettiCannon]]);   // review 27-Nov: confetti the moment "शाबाश!" is heard                                  // same as G2: the confetti lands on "शाबाश!"
   await f.say(vo.s7, [...eq.partCues([[0, 850, 1400], [1, 1450, 1850], [2, 1850, 2500], [3, 2550, 3100], [4, 3100, 3900]]),
                       [.63, () => board.hlTen(1500)], [.82, () => board.hlList(board.groups[1], 1800)]]);   // "पहले 10 बनाया" → the 10 glow orange, "फिर बाकी 3 जोड़े" → the 3 (as in T1)
   voLock(false);
@@ -2678,8 +2680,8 @@ R.guidedSub = async (ctx, s, f) => {
   voLock(true);
   await f.say(vo.s6, [[0, () => board.undimmed(board.frame).forEach((c, i) => setTimeout(() => c.el.classList.add("good"), i * 120))]]);
   await answerUp(f, board.lblFrame, eq.box, n - m, sub.el);
-  await answerLand(f, eq, n - m, board); sfx("sfx_correct", .6); confettiCannon(); setMood("happy");   // same sound as G1; no lasting green
-  await f.say(VO_SHABASH);                                  // the confetti lands on "शाबाश!"
+  await answerLand(f, eq, n - m, board); sfx("sfx_correct", .6); setMood("happy");   // same sound as G1; no lasting green
+  await f.say(VO_SHABASH, [[0, confettiCannon]]);   // review 27-Nov: confetti the moment "शाबाश!" is heard                                  // the confetti lands on "शाबाश!"
   await f.say(vo.s7, eq.partCues([[0, 900, 1450], [1, 1450, 1800], [2, 1800, 2250], [3, 2300, 2850], [4, 2900, 3600]]));
   voLock(false);
   complete();
@@ -2753,8 +2755,9 @@ async function answerLadder(f, eq, label, ans, vo, hint2){
     }
     if(v == null){ armNudge(eq.box, NUDGE_MS.practice); continue; }
     if(v === ans){
-      eq.box.onclick = null; eq.set(ans, "done"); sfx("sfx_correct"); confettiCannon(); setMood("happy");
-      voLock(true); await f.wait(400); await f.say(vo.ok); voLock(false);
+      eq.box.onclick = null; if(f.board) f.board.allGood(); sfx("sfx_correct"); setMood("happy");
+      await answerLand(f, eq, ans, f.board);                 // review 27-Nov (P1/P2 as everywhere): pulse, green, then answer + balls back to normal
+      voLock(true); await f.wait(400); await f.say(vo.ok, [[0, confettiCannon], ...eq.partCues(OK_SYNC[vo.ok.id] || [])]); voLock(false);   // P1/P2: confetti on "शाबाश!", equation lights with the line
       return;
     }
     wrong++;
@@ -2771,8 +2774,9 @@ async function answerLadder(f, eq, label, ans, vo, hint2){
       const typed = f.gate(f.pad.read(eq.box));
       await f.gate(f.pad.guide([...String(ans), "ok"]));
       await typed; f.pad.on(false);
-      eq.set(ans, "done"); sfx("sfx_correct"); confettiCannon(); setMood("happy");
-      voLock(true); await f.wait(400); await f.say(vo.ok); voLock(false);
+      if(f.board) f.board.allGood(); sfx("sfx_correct"); setMood("happy");
+      await answerLand(f, eq, ans, f.board);
+      voLock(true); await f.wait(400); await f.say(vo.ok, [[0, confettiCannon], ...eq.partCues(OK_SYNC[vo.ok.id] || [])]); voLock(false);   // P1/P2: confetti on "शाबाश!", equation lights with the line
       return;
     }
     else {
@@ -2816,13 +2820,14 @@ R.practiceAdd = async (ctx, s, f) => {
   board.setNear(true); board.labels(10, [rest]);                      // 8 + 6  →  10 + 4
   await f.wait(T.near);
   await f.wait(T.beat);
+  f.board = board;
   f.hint1 = () => f.say(VO_RETRY, [[0, () => { board.hlTen(1600); board.groups.forEach(g => board.hlList(board.undimmed(g), 1600)); }]]);   // 1st wrong: the 10 and the rest light up
   await answerLadder(f, eq, [a, "+", b, "="], a + b, vo, async () => {
     // "8 में 2 जोड़कर 10 बना। 4 बाकी। 10 और 4 मिलकर 14 होते हैं।" — each part lights as it is said
     await f.say(vo.h2, [[0, () => board.hlFrame(2400)], [2940, () => board.hlList(board.groups[0], 1000)], [4160, () => board.hlFrame(2300)], [4900, () => board.hlList(board.groups[0], 1750)]]);
     await f.wait(T.beat);
   });
-  board.allGood();
+
   complete();
 };
 
@@ -2855,13 +2860,14 @@ R.practiceSub = async (ctx, s, f) => {
   });
   disarmNudge();
   await f.wait(T.beat);
+  f.board = board;
   f.hint1 = () => f.say(VO_RETRY, [[0, () => { board.hlTen(1600); board.groups.forEach(g => board.hlList(board.undimmed(g), 1600)); }]]);
   await answerLadder(f, eq, [n, MINUS, m, "="], n - m, vo, async () => {
     // "पहले 10 तक आए, फिर बाकी 2 घटाया। कितना बचा?"
     await f.say(vo.h2, [[0, () => board.hlList(board.groups[0], 1500)], [1950, () => board.hlList(board.frame.filter(c => c.dim && !board.groups[0].includes(c)), 1300)], [3650, () => board.hlList(board.undimmed(board.frame), 900)]]);
     await f.wait(T.beat);
   });
-  board.undimmed(board.frame).forEach(c => c.el.classList.add("good"));
+
   complete();
 };
 
@@ -2898,11 +2904,11 @@ R.mcq = async (ctx, s, f) => {
     if(+cell.dataset.v === ans){
       cells.forEach(c => c.onclick = null);
       cell.classList.remove("reveal-pulse"); cell.classList.add("correct"); eq.set(ans, "done");
-      sfx("sfx_correct"); confettiCannon(); setMood("happy");
+      sfx("sfx_correct"); setMood("happy");
       cells.filter(c => c !== cell).forEach(c => c.classList.add("faded"));
       voLock(true); await f.wait(1100);
       cell.classList.remove("correct"); eq.set(ans, "plain");             // review 27-Nov: the green does not stay
-      await f.say(vo.ok, eq.partCues(OK_SYNC[vo.ok.id] || [])); voLock(false);   // "9 और 7 मिलकर 16" / "18 घटा 9 बराबर 9" light with the voice
+      await f.say(vo.ok, [[0, confettiCannon], ...eq.partCues(OK_SYNC[vo.ok.id] || [])]); voLock(false);   // confetti on "बहुत बढ़िया!"; "9 और 7 मिलकर 16" / "18 घटा 9 बराबर 9" light with the voice
       break;
     }
     wrong++; sfx("sfx_wrong", .5); setMood("tryagain");
@@ -3525,7 +3531,7 @@ window.exportScript = exportScript;
 function lessonAssetUrls(){
   const out = new Set(Object.keys(VO_DUR).map(k => "assets/VO/" + k + "." + VO_EXT));
   const src = document.documentElement.innerHTML;
-  (src.match(/assets\/[A-Za-z0-9_\/.\- ]+?\.(?:webp|svg|m4a|wav|woff2)/g) || []).forEach(u => out.add(u));
+  (src.match(/assets\/[A-Za-z0-9_\/.\- ]+?\.(?:webp|svg|ogg|woff2)/g) || []).forEach(u => out.add(u));
   SFX_ALL.forEach(n => out.add("assets/SFX/" + n + audioExt(n)));
   JR.forEach(j => ["side", "top", "rear"].forEach(v => out.add("assets/jet/" + v + "_" + j.c + ".webp")));
   out.add("assets/UI/sw_head_hint_anim.webp");                // setMood("hint") builds this name at run time
