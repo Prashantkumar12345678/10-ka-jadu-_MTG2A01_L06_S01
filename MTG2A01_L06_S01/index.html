@@ -703,7 +703,7 @@ body.loaded .sg-ttl{animation-play-state:running;}
 .tut-prompt .eq{font-size:76px;gap:22px;}
 .tut-prompt .eq .eq-box{width:110px;height:100px;font-size:58px;border-radius:22px;}
 /* choose-the-answer screens (P3, P4): question higher, smaller cards */
-.q-wrap:has(.mcq-stage){justify-content:center;padding-top:0;padding-bottom:20px;gap:44px;}
+.q-wrap:has(.mcq-stage){justify-content:center;padding-top:0;padding-bottom:20px;gap:96px;}   /* review 30-Nov: options sit well below the equation */
 .q-wrap:has(.mcq-stage.with-hint){gap:26px;}
 .q-wrap:has(.mcq-stage) > .eq{font-size:70px;}
 .q-wrap:has(.mcq-stage) > .eq .eq-box{width:100px;height:92px;font-size:52px;}
@@ -716,6 +716,10 @@ body.loaded .sg-ttl{animation-play-state:running;}
 .mcq-stage .opt-grid{grid-template-columns:repeat(3,190px);gap:38px;}
 .mcq-stage .opt-cell{height:150px;border-radius:22px;}
 .mcq-stage .opt-cell .num-glyph{font-size:80px;}
+/* review 30-Nov: the equation comes first; the options pop in one by one on "सही … संख्या चुनिए" */
+.mcq-stage .opt-cell.opt-wait{visibility:hidden;pointer-events:none;}
+.mcq-stage .opt-cell.opt-in{animation:optIn .42s cubic-bezier(.3,1.5,.5,1) both;}
+@keyframes optIn{0%{opacity:0;transform:translateY(26px) scale(.6);}100%{opacity:1;transform:none;}}
 /* option cards: flat (no shadow / no 3D edge), and no tick mark on the correct answer */
 .opt-cell,.opt-cell:hover,.opt-cell.correct,.opt-cell.wrong-flash,.opt-cell.reveal-pulse{box-shadow:none !important;}
 .opt-cell.correct::after{content:none !important;display:none !important;}
@@ -2156,7 +2160,7 @@ document.addEventListener("pointerdown", () => {           // any touch restarts
   clearTimeout(nudge.timer); nudge.timer = setTimeout(idleCall, nudge.ms);
   if(nudge.hand){ hideHand(); clearTimeout(nudge.show); nudge.show = setTimeout(showNudgeHand, 1400); }
 }, true);
-const NUDGE_MS = { tutorial:7000, guided:7000, practice:7000, game:7000 };   // 7 s of nothing → repeat the question
+const NUDGE_MS = { tutorial:7000, guided:7000, practice:7000, game:12000 };   // 7 s of nothing → repeat the question (race: 12 s, review 30-Nov)
 
 /* ============================================================================================
    TEN FRAME BOARD
@@ -2646,7 +2650,8 @@ R.guidedAdd = async (ctx, s, f) => {
   { const three = board.groups[1], mid = three[Math.floor(three.length / 2)];
     await sumUp(f, sub.el, board.lblFrame, board.lblGroups[1], 10, a + b, eq.box,
       { lit:() => board.hlList(board.undimmed(board.frame)) }, { el:mid.el, lit:() => board.hlList(three) }, () => board.allGood()); }
-  await answerLand(f, eq, a + b, board); sfx("sfx_correct", .6); setMood("happy");   // review 27-Nov: no lasting green
+  sfx("sfx_correct", .6); setMood("happy");             // review 30-Nov: the sound plays the moment 13 lands in the box, not later with the confetti
+  await answerLand(f, eq, a + b, board);                 // review 27-Nov: no lasting green
   voLock(true);
   await f.say(VO_SHABASH, [[0, confettiCannon]]);   // review 27-Nov: confetti the moment "शाबाश!" is heard                                  // same as G2: the confetti lands on "शाबाश!"
   await f.say(vo.s7, [...eq.partCues([[0, 850, 1400], [1, 1450, 1850], [2, 1850, 2500], [3, 2550, 3100], [4, 3100, 3900]]),
@@ -2696,7 +2701,8 @@ R.guidedSub = async (ctx, s, f) => {
   voLock(true);
   await f.say(vo.s6, [[0, () => board.undimmed(board.frame).forEach((c, i) => setTimeout(() => c.el.classList.add("good"), i * 120))]]);
   await answerUp(f, board.lblFrame, eq.box, n - m, sub.el);
-  await answerLand(f, eq, n - m, board); sfx("sfx_correct", .6); setMood("happy");   // same sound as G1; no lasting green
+  sfx("sfx_correct", .6); setMood("happy");             // review 30-Nov: same as G1 - the sound plays the moment 8 lands in the box
+  await answerLand(f, eq, n - m, board);                 // no lasting green
   await f.say(VO_SHABASH, [[0, confettiCannon]]);   // review 27-Nov: confetti the moment "शाबाश!" is heard                                  // the confetti lands on "शाबाश!"
   await f.say(vo.s7, eq.partCues([[0, 900, 1450], [1, 1450, 1800], [2, 1800, 2250], [3, 2300, 2850], [4, 2900, 3600]]));
   voLock(false);
@@ -2898,7 +2904,14 @@ R.mcq = async (ctx, s, f) => {
   const eq = Equation(wrap, a, op, b);
   const stageEl = el("div", "mcq-stage"); wrap.appendChild(stageEl);
   const grid = el("div", "opt-grid"); stageEl.appendChild(grid);
-  const cells = s.options.map(v => { const c = el("div", "opt-cell", `<span class="num-glyph">${v}</span>`); c.dataset.v = v; grid.appendChild(c); return c; });
+  const cells = s.options.map(v => { const c = el("div", "opt-cell opt-wait", `<span class="num-glyph">${v}</span>`); c.dataset.v = v; grid.appendChild(c); return c; });
+  // review 30-Nov: options stay hidden until "सही … संख्या चुनिए" (P3 "सही" at 2.84 s, P4 at 4.18 s), then pop in one by one
+  const OPT_AT = s.op === "-" ? 4180 : 2840, OPT_STEP = 280;
+  const showOpts = () => cells.forEach((c, i) => setTimeout(() => {
+    if(f.dead || !c.classList.contains("opt-wait")) return;
+    c.classList.remove("opt-wait"); c.classList.add("opt-in"); sfx("sfx_tap", .4);
+    c.addEventListener("animationend", () => c.classList.remove("opt-in"), { once:true });
+  }, i * OPT_STEP));
   f.replay = vo.q;
   voLock(true); await f.wait(700);
   // review 27-Nov: the empty box lights the SAME way in P3 and P4 (P4 on "इस डिब्बे…", P3 on "सही … संख्या");
@@ -2906,7 +2919,9 @@ R.mcq = async (ctx, s, f) => {
   const qCues = () => [...eq.partCues(s.op === "-" ? [[0, 450, 1050], [2, 1320, 1700]] : [[0, 250, 700], [2, 980, 1400]]),
                        [s.op === "-" ? .55 : .63, () => eq.box.classList.add("call")], [1, () => eq.box.classList.remove("call")]];
   f.replayCues = qCues;
-  await f.say(vo.q, qCues());
+  await f.say(vo.q, [...qCues(), [OPT_AT, showOpts]]);
+  if(cells.some(c => c.classList.contains("opt-wait"))){   // safety: if the cue was missed, the options still appear
+    showOpts(); await f.wait(cells.length * OPT_STEP); }
   eq.box.classList.remove("ready", "call");
   voLock(false);
   let wrong = 0, still = null;
@@ -3271,7 +3286,10 @@ R.race = async (ctx, s, f) => {
     let wrong = 0;
     thinking = true;
     while(true){
-      armNudge(wrong >= 2 ? btns.find(o => +o.dataset.v === q.ans) : eq.box, NUDGE_MS.game, { hand: wrong >= 2 });   // after the answer is shown, the right button pulses
+      // review 30-Nov: when idle, the options below pulse (all the ones still in play — no hand, so the answer is not given away);
+      // after the answer is shown, the right button pulses and the hand shows it
+      if(wrong >= 2) armNudge(btns.find(o => +o.dataset.v === q.ans), NUDGE_MS.game, { hand:true });
+      else armNudge(eq.box, NUDGE_MS.game, { hand:false, pulse:btns.filter(o => !o.classList.contains("crossed")) });
       const btn = await f.until(done => btns.forEach(o => o.onclick = () => { if(!document.body.classList.contains("vo-lock")) done(o); }));
       disarmNudge();
       if(+btn.dataset.v === q.ans){
