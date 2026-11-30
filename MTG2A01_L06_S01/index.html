@@ -3363,7 +3363,7 @@ function setPrompt(t){ $("promptText").textContent = t || ""; }
 function complete(){
   // only T1 and T2 wait for the Next button; every other screen moves on by itself
   disarmNudge();
-  if(SLIDES[cur] && (SLIDES[cur].id === "T1" || SLIDES[cur].id === "T2")){ const nb = $("navBtn"); nb.disabled = false; nb.classList.add("active"); $("stage").classList.add("show-next"); return; }
+  if(SLIDES[cur] && (SLIDES[cur].id === "T1" || SLIDES[cur].id === "T2")){ const nb = $("navBtn"); nb.disabled = false; nb.classList.add("active", "nav-call"); $("stage").classList.add("show-next"); return; }
   FLOW && FLOW.later(1500, () => go(cur + 1));
 }
 $("navBtn").addEventListener("click", () => {
