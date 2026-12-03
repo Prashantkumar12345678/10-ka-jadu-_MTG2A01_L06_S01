@@ -174,10 +174,10 @@ function audioFrom(src) {
   return a;
 }
 </script>
-<title>10 का जादू · MTG2A01_L06_S01</title>
+<title>10 का जादू · MT02A01_L07_S01</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%9F%3C/text%3E%3C/svg%3E">
 <!--
-  MTG2A01_L06_S01 — पहले 10 बनाइए, फिर बाकी जोड़िए/घटाइए (Fluency in addition & subtraction – I)
+  MT02A01_L07_S01 — पहले 10 बनाइए, फिर बाकी जोड़िए/घटाइए (Fluency in addition & subtraction – I)
   Shell (landing card, play/next/finish buttons, Swifty head + prompt band, tutorial grid card,
   feedback box, phase-transition peek, celebration, confetti + star sky) follows the
   HI02H05_L02_S02 reference build. Ten-frame mechanics are specific to this lesson.
@@ -1873,7 +1873,7 @@ function confettiCannon(){
 <script>
 "use strict";
 /* ============================================================================================
-   ENGINE — MTG2A01_L06_S01
+   ENGINE — MT02A01_L07_S01
    ============================================================================================ */
 const $ = id => document.getElementById(id);
 const QS = new URLSearchParams(location.search);
@@ -3520,7 +3520,7 @@ function showEnd(){
 // Same as the reference: the finish button hands control back to the SwiftPAL host app (no reload, no hand nudge).
 $("endBtn").onclick = () => {
   const b = $("endBtn"); if(b.disabled) return; b.disabled = true; sfx("sfx_next", .7);
-  try{ window.parent && window.parent.postMessage({ type:"swiftpal:proceed", skill_code:"MTG2A01_L06_S01", part:"S01" }, "*"); }catch(e){}
+  try{ window.parent && window.parent.postMessage({ type:"swiftpal:proceed", skill_code:"MT02A01_L07_S01", part:"S01" }, "*"); }catch(e){}
   setTimeout(() => { b.disabled = false; }, 1200);
 };
 

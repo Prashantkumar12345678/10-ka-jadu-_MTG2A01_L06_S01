@@ -1,7 +1,7 @@
-# MTG2A01_L06_S01 · 10 का जादू (SwiftPAL FLN game)
+# MT02A01_L07_S01 · 10 का जादू (SwiftPAL FLN game)
 
 ```
-MTG2A01_L06_S01/      the game - this is the only folder that is deployed (vercel.json outputDirectory)
+MT02A01_L07_S01/      the game - this is the only folder that is deployed (vercel.json outputDirectory)
   index.html          page, engine, styles and lesson data (single file)
   assets/VO           voiceovers (Ogg Opus .ogg, 32 kbps mono)
   assets/SFX          sound effects (Ogg Opus .ogg)
