@@ -223,6 +223,8 @@ button{font-family:inherit;}
 /* one rule for every speaker: while a VO plays it is grey + not clickable (waves animate); when clickable it is plain blue and still */
 body.vo-spk .stage-inner,body.vo-spk #kpOverlay{pointer-events:none;}   /* review 27-Nov: nothing is tappable while a voice line plays (every screen) */
 body.vo-spk .audio-chip,body.vo-spk .tut-audio,body.vo-spk .sg-vo{pointer-events:none;opacity:.5;filter:grayscale(1) brightness(1.2);}
+/* review 03-Dec: also off while an animation / transition plays (live only when the screen waits for the child) */
+body.fx-busy .audio-chip,body.fx-busy .tut-audio{pointer-events:none;opacity:.5;filter:grayscale(1) brightness(1.2);}
 .mascot-wrap{position:absolute;left:var(--mascot-left);top:var(--mascot-top);width:var(--mascot-size);height:var(--mascot-size);z-index:40;}
 .mascot-circle{width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;background:#9DDBF5;border:4px solid #fff;box-shadow:0 6px 14px rgba(0,47,118,.20);}
 .mascot-img{width:100%;height:100%;display:block;object-fit:cover;}
@@ -2018,8 +2020,12 @@ class Flow{
       pending.forEach(c => { clearTimeout(c.t); if(!c.ran){ c.ran = true; c.fn(); } });
     }).then(() => new Promise(r => setTimeout(r, 450))));      // a breath after every line
   }
-  until(setup){ return this.gate(new Promise(r => setup(r))); }
+  until(setup){ return this.idle(new Promise(r => setup(r))); }
+  /* review 03-Dec: the speaker is live only while the screen waits for the child (or is done) - never while
+     a voice, animation or transition is playing. idle(p): the screen waits for the child until p settles */
+  idle(p){ setBusy(false); return this.gate(p.then(v => { if(FLOW === this && !this.dead) setBusy(true); return v; })); }
 }
+function setBusy(on){ document.body.classList.toggle("fx-busy", !!on); }
 function voLock(on){ document.body.classList.toggle("vo-lock", !!on); }
 
 /* ---------- Swifty (header head): moods follow the reference's head set ---------- */
@@ -2165,10 +2171,16 @@ function idleCall(){
   const line = FLOW && FLOW.replay, len = line ? (VO_DUR[line.id] || 3) * 1000 : 0;
   nudge.timer = setTimeout(idleCall, nudge.ms + len);          // still nothing? ask again after the line + another wait
 }
-document.addEventListener("pointerdown", () => {           // any touch restarts the idle clock; the hand steps away and comes back
+document.addEventListener("pointerdown", e => {          // any touch restarts the idle clock
   if(!nudge.target) return;
   clearTimeout(nudge.timer); nudge.timer = setTimeout(idleCall, nudge.ms);
-  if(nudge.hand){ hideHand(); clearTimeout(nudge.show); nudge.show = setTimeout(showNudgeHand, 1400); }
+  if(!nudge.hand) return;
+  // review 03-Dec: a touch on an empty spot (not on something that can be tapped) keeps the hand where it is — it
+  // must not vanish; only a touch on a tappable thing makes it step away and come back on what is left to touch
+  const onTarget = e.target && e.target.closest && e.target.closest(".tf-ctr.live,.eq-box.ready,.pv-pad,.opt-cell,.jr-btn,.jp-boat,button,[role=button]");
+  clearTimeout(nudge.show);
+  if(onTarget){ hideHand(); nudge.show = setTimeout(showNudgeHand, 1400); }
+  else if(!$("nudgeHand").classList.contains("show")) showNudgeHand();
 }, true);
 const NUDGE_MS = { tutorial:7000, guided:7000, practice:7000, game:12000 };   // 7 s of nothing → repeat the question (race: 12 s, review 30-Nov)
 
@@ -2780,12 +2792,12 @@ async function answerLadder(f, eq, label, ans, vo, hint2){
         await f.wait(450);
       }
       f.pad.on(true); armNudge(f.pad.el, NUDGE_MS.practice, { hand:false });
-      v = await f.gate(f.pad.read(eq.box));
+      v = await f.idle(f.pad.read(eq.box));
       f.pad.on(false); disarmNudge();
     } else {
       await f.until(done => { eq.box.onclick = () => { if(!document.body.classList.contains("vo-lock")) done(); }; });
       disarmNudge();
-      v = await f.gate(openKeypad(label));
+      v = await f.idle(openKeypad(label));
     }
     if(v == null){ armNudge(eq.box, NUDGE_MS.practice); continue; }
     if(v === ans){
@@ -2805,9 +2817,8 @@ async function answerLadder(f, eq, label, ans, vo, hint2){
       eq.box.onclick = null; await f.wait(400);
       await f.say(vo.h3); voLock(false);
       eq.set("?", "ready"); f.pad.on(true);
-      const typed = f.gate(f.pad.read(eq.box));
-      await f.gate(f.pad.guide([...String(ans), "ok"]));
-      await typed; f.pad.on(false);
+      const typed = f.pad.read(eq.box);
+      await f.idle(f.pad.guide([...String(ans), "ok"]).then(() => typed)); f.pad.on(false);
       if(f.board) f.board.allGood(); sfx("sfx_correct"); setMood("happy");
       await answerLand(f, eq, ans, f.board);
       voLock(true); await f.wait(400); await f.say(vo.ok, [[0, confettiCannon], ...eq.partCues(OK_SYNC[vo.ok.id] || [])]); voLock(false);   // P1/P2: confetti on "शाबाश!", equation lights with the line
@@ -3399,21 +3410,21 @@ function complete(){
 /* T1 / T2: the Next button comes in (and pulses). review 30-Nov: it is also cued at the moment Swifty's last word ends
    (NEXT_AT, measured off the recordings) instead of after the file's silent tail + the breath, which made it feel late */
 const NEXT_AT = { vo_t1_7:5700, vo_t2_7:3600 };
-function showNext(){ const nb = $("navBtn"); nb.disabled = false; nb.classList.add("active", "nav-call"); $("stage").classList.add("show-next"); }
+function showNext(){ setBusy(false); const nb = $("navBtn"); nb.disabled = false; nb.classList.add("active", "nav-call"); $("stage").classList.add("show-next"); }
 $("navBtn").addEventListener("click", () => {
   const nb = $("navBtn"); if(nb.disabled) return;
   sfx("sfx_next", .7); go(cur + 1);
 });
 /* repeat the screen's line; when the screen gave its word cues (f.replayCues), the same parts light up with the words again */
 function replay(){
-  if(!FLOW || !FLOW.replay || document.body.classList.contains("vo-spk")) return;
+  if(!FLOW || !FLOW.replay || document.body.classList.contains("vo-spk") || document.body.classList.contains("fx-busy")) return;
   if(FLOW.replayCues) FLOW.say(FLOW.replay, FLOW.replayCues()); else say(FLOW.replay);
 }
 $("audioChip").onclick = replay;
 /* review 26-Nov: on T1 / T2 (the explained demos) the speaker plays the whole explanation again from the start */
 function tutReplay(){
   const s = SLIDES[cur];
-  if(s && (s.type === "demoAdd" || s.type === "demoSub")){ if(!document.body.classList.contains("vo-spk")) go(cur); return; }
+  if(s && (s.type === "demoAdd" || s.type === "demoSub")){ if(!document.body.classList.contains("vo-spk") && !document.body.classList.contains("fx-busy")) go(cur); return; }
   replay();
 }
 
@@ -3437,7 +3448,7 @@ async function phaseGate(phase){
 
 async function go(i){
   if(FLOW) FLOW.kill();
-  stopVO(); disarmNudge(); closeKeypad(); hideHint(); voLock(false);
+  stopVO(); disarmNudge(); closeKeypad(); hideHint(); voLock(false); setBusy(true);   // busy until the screen waits for the child
   $("stage").classList.remove("race-mode", "no-next", "show-next"); document.body.classList.remove("race-page");
   $("slideHost").innerHTML = ""; document.querySelectorAll(".sum-mid,.fly-num").forEach(e => e.remove());
   const nb = $("navBtn"); nb.disabled = true; nb.classList.remove("active", "nav-call");
@@ -3469,7 +3480,7 @@ async function go(i){
 }
 
 function showEnd(){
-  if(FLOW) FLOW.kill();
+  if(FLOW) FLOW.kill(); setBusy(false);
   disarmNudge();   // no hand on the last screen (a pending nudge from the previous slide must not appear here)
   const f = FLOW = new Flow();
   document.body.classList.remove("tut-page"); $("stage").classList.remove("tut");
